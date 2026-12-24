@@ -1,0 +1,41 @@
+true Left 5 0
+weekend monday work 1 -1
+7 seven
+hey abab! hey xxx? hey x!
+3
+8 -1 7
+[P2 { x: 2, y: 2 }, P2 { x: 0, y: 0 }] 2
+a...b1 6 A...B1
+4.5 Some("new") false false
+a,pen,b
+a
+2 true true
+14
+2 Some(101)
+24 0
+24
+1
+a 0 9
+a 4 9
+3
+2
+1
+0
+5 7 20 3.5 1024 -6 2
+2.5 5 4 2 3
+2 2
+1 true false
+z 2
+false 0
+43 true 1.5
+16 [[1, 2], [9, 4]]
+[Some(1), None]
+{braces} "quotes" x{16}
+h true
+i false
+[3, 2, 1] true Some(2) [2, 1] [3, 2, 1, 5]
+3
+3
+3
+Some(5) 6
+true 9 16

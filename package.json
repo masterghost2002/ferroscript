@@ -1,0 +1,5 @@
+{
+  "name": "ts2rs", "version": "0.1.0", "private": true, "description": "Write TypeScript, get Rust",
+  "bin": { "ts2rs": "src/cli.js" }, "scripts": { "test": "node tests/run.js" },
+  "dependencies": { "typescript": "~5.9.0" }
+}
