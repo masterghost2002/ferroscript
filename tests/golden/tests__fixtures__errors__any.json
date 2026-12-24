@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 15,
+   "msg": "`any` has no meaning in Rust. Give a real type."
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn print_all(names: Vec<String>) {\n    for n in names.iter() {\n        println!(\"{}\", n);\n    }\n}\n\nfn main() {\n    let names = vec![\"Asha\".to_string(), \"Ravi\".to_string()];\n    print_all(names);\n    print_all(names);\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  6,
+  7,
+  8,
+  8,
+  8
+ ],
+ "errors": []
+}

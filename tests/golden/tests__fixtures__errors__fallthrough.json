@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 56,
+   "msg": "Every case needs a break or return. Rust never falls through."
+  }
+ ]
+}

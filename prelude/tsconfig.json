@@ -1,0 +1,16 @@
+// Editor and type-check settings for Ferroscript programs.
+// The prelude (rust.d.ts) replaces JavaScript's standard library, so `noLib` is on and
+// anything Rust can't do shows up as a red line. A folder of programs uses it like this:
+//   { "extends": "<path>/prelude/tsconfig.json", "include": ["*.ts"] }
+{
+  "compilerOptions": {
+    "strict": true,
+    "noLib": true,
+    "noEmit": true,
+    "target": "ES5",
+    "ignoreDeprecations": "5.0",
+    "types": [],
+    "moduleDetection": "force"
+  },
+  "files": ["rust.d.ts"]
+}

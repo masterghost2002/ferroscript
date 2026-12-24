@@ -1,5 +1,29 @@
 {
-  "name": "ts2rs", "version": "0.1.0", "private": true, "description": "Write TypeScript, get Rust",
-  "bin": { "ts2rs": "src/cli.js" }, "scripts": { "test": "node tests/run.js" },
-  "dependencies": { "typescript": "~5.9.0" }
+  "name": "ferroscript",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Write TypeScript, get a real Rust program",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "ferro": "src/cli/main.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "ferro": "node src/cli/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-reporter=spec \"tests/**/*.test.ts\"",
+    "test:update": "UPDATE_GOLDEN=1 node --test \"tests/golden.test.ts\""
+  },
+  "dependencies": {
+    "typescript": "~5.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
+  }
 }
