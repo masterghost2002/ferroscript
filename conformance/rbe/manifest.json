@@ -329,9 +329,9 @@
   "id": "scope/raii_drop",
   "chapter": "scope",
   "source": "src/scope/raii.md#2",
-  "status": "ts-error",
-  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
-  "feature": "drop-trait"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "scope/move_mut",
@@ -412,9 +412,9 @@
   "id": "trait/drop",
   "chapter": "trait",
   "source": "src/trait/drop.md#1",
-  "status": "ts-error",
-  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
-  "feature": "drop-trait"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "trait/iter",

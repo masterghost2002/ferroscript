@@ -1,0 +1,5 @@
+using cache
+closing cache
+closing log
+end of main db
+closing db

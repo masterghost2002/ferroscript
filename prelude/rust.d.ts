@@ -26,6 +26,11 @@ declare function clone<T>(x: Ref<T>): T;
 /** Closure that takes ownership of what it uses */
 declare function move<F>(f: F): F;
 declare function drop<T>(x: T): void;
+/** `[Symbol.dispose]() { ... }` in a class → `impl Drop`: Rust runs it when the value goes away. */
+interface SymbolConstructor { readonly dispose: unique symbol }
+declare const Symbol: SymbolConstructor;
+/** What `using x = ...` needs. Every value is cleaned up at the end of its block, `using` or not. */
+interface Disposable { [Symbol.dispose](): void }
 type FnMut<F> = F;
 
 // ---------- Option / Result ----------

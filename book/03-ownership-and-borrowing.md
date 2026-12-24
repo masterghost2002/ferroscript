@@ -110,6 +110,68 @@ Ownership is also how Rust frees memory without a garbage collector. There is al
 
 When the rules get in the way, `clone()` is the simple way out. It costs a copy, which for most programs is fine.
 
+## Cleanup when a value goes away
+
+Since Rust knows the line where each value is no longer needed, it can run code there: close a file, release a lock, print a message. You write that code in TypeScript's cleanup method, `[Symbol.dispose]()`. It becomes Rust's `Drop`.
+
+[`examples/03-cleanup.ts`](examples/03-cleanup.ts):
+
+```ts
+class Connection {
+  constructor(public name: string) {}
+
+  [Symbol.dispose]() {
+    console.log("closing", this.name);
+  }
+}
+
+function main() {
+  using db = new Connection("db");
+  {
+    using cache = new Connection("cache");
+    console.log("using", cache.name);
+  }
+  const log = new Connection("log");
+  drop(log);
+  console.log("end of main", db.name);
+}
+```
+
+```rust
+impl Drop for Connection {
+    fn drop(&mut self) {
+        println!("closing {}", self.name);
+    }
+}
+
+pub fn main() {
+    let db = Connection::new("db".to_string());
+    {
+        let cache = Connection::new("cache".to_string());
+        println!("using {}", cache.name);
+    }
+    let log = Connection::new("log".to_string());
+    drop(log);
+    println!("end of main {}", db.name);
+}
+```
+
+Output:
+
+```
+using cache
+closing cache
+closing log
+end of main db
+closing db
+```
+
+What to notice:
+
+- `cache` is closed at the `}` of its block, and `db` at the end of `main`. When several values end together, the newest goes first, just like `using` in TypeScript.
+- `log` has no `using`, and it is still cleaned up. In Rust every value is, so `using` is only a note for the reader. In TypeScript, a `const` would never be disposed.
+- `drop(log)` ends a value early. After it, `log` can't be used, as if you had given it away.
+
 ## Common mistakes
 
 **Using a value after giving it away** ([`errors/03-moved-value.ts`](examples/errors/03-moved-value.ts)):

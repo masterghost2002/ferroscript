@@ -5,7 +5,10 @@
  *   - a struct with the fields,
  *   - an `impl` block with a `new()` function (the constructor) and the methods,
  *   - an `impl Trait for Struct` block for each interface it implements,
- *   - and an `impl Display` if it has a toString(), so it prints with `{}`.
+ *   - an `impl Display` if it has a toString(), so it prints with `{}`,
+ *   - and an `impl Drop` if it has a `[Symbol.dispose]()`, so Rust runs it when the value goes away.
+ *     Rust drops values at the end of their block, newest first, which is what `using` does; so
+ *     `using x = ...` is a plain `let`.
  * An abstract class becomes a trait. Rust has no inheritance between structs, so
  * `extends` only works with an interface or abstract class.
  *
@@ -18,7 +21,7 @@
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
-import { decoratorsOf, isTupleStruct } from "../analysis/declarations.ts";
+import { decoratorsOf, isDisposeMethod, isTupleStruct } from "../analysis/declarations.ts";
 import { withScope } from "../compiler/context.ts";
 import { fail } from "../compiler/diagnostics.ts";
 import { isNumberType, rustMark, symbolOf, typeOf } from "../types/queries.ts";
@@ -81,7 +84,10 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
 
   const fields = classFields(n);
   const ctor = n.members.find(ts.isConstructorDeclaration);
-  const methods = n.members.filter((m): m is ts.MethodDeclaration | ts.GetAccessorDeclaration => ts.isMethodDeclaration(m) || ts.isGetAccessor(m));
+  const dispose = n.members.find(isDisposeMethod);
+  const methods = n.members.filter(
+    (m): m is ts.MethodDeclaration | ts.GetAccessorDeclaration => (ts.isMethodDeclaration(m) || ts.isGetAccessor(m)) && m !== dispose,
+  );
   if (n.members.some(ts.isSetAccessor)) fail(n, "Setters aren't supported. Use a normal method.");
 
   // `implements Greeter` → which methods belong in `impl Greeter for Person`
@@ -110,6 +116,9 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
     out +=
       `${at}impl${generics} std::fmt::Display for ${name}${genericNames} {\n` +
       `fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str(&${name}::to_string(self)) }\n}\n\n`;
+  }
+  if (dispose) {
+    out += `${lineMarker(cx, dispose)}impl${generics} Drop for ${name}${genericNames} {\n${emitFunction(cx, dispose, { self: true, pub: false, name: "drop" })}}\n\n`;
   }
   return out;
 }

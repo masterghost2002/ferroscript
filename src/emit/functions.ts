@@ -29,6 +29,8 @@ export interface FunctionOptions {
   self?: boolean;
   /** False inside traits and trait impls, where Rust doesn't allow `pub`. */
   pub?: boolean;
+  /** The Rust name, when it isn't the TS one: `[Symbol.dispose]` → `drop`. */
+  name?: string;
 }
 
 export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions = {}): string {
@@ -70,7 +72,7 @@ export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions 
   const returns = n.type
     ? n.type.kind === ts.SyntaxKind.VoidKeyword ? "()" : rustType(cx, n.type)
     : inferredReturnType(cx, cx.checker.getReturnTypeOfSignature(cx.checker.getSignatureFromDeclaration(n)!), n.name ?? n);
-  const head = `${lineMarker(cx, n)}${options.pub === false ? "" : "pub "}fn ${snake(nameText(n.name))}${genericParams(cx, n)}(${params.join(", ")})${returns === "()" ? "" : " -> " + returns}`;
+  const head = `${lineMarker(cx, n)}${options.pub === false ? "" : "pub "}fn ${options.name ?? snake(nameText(n.name))}${genericParams(cx, n)}(${params.join(", ")})${returns === "()" ? "" : " -> " + returns}`;
 
   const body = ts.isMethodSignature(n) ? undefined : n.body;
   if (!body) return head + ";\n"; // a trait method without a default body
