@@ -22,7 +22,7 @@ import { enclosingFunction, isAssignment, isIncrementOrDecrement, isStatic, name
 /** Fills `cx.mutated` (variables needing `let mut`) and `cx.mutatingMethods` (`&mut self`). */
 export function analyzeMutation(cx: Ctx): void {
   const instanceMethods: (ts.MethodDeclaration | ts.MethodSignature)[] = [];
-  walk(cx.file, (n) => {
+  for (const file of cx.files) walk(file, (n) => {
     if ((ts.isMethodDeclaration(n) || ts.isMethodSignature(n)) && !isStatic(n)) instanceMethods.push(n);
     if (isDisposeMethod(n)) cx.mutatingMethods.add(n); // Rust's Drop::drop always takes &mut self
   });
@@ -30,7 +30,7 @@ export function analyzeMutation(cx: Ctx): void {
   const size = () => cx.mutated.size + cx.mutatingMethods.size;
   for (let before = -1; before !== size(); ) {
     before = size();
-    walk(cx.file, (n) => findChanges(cx, n));
+    for (const file of cx.files) walk(file, (n) => findChanges(cx, n));
     shareAcrossImplementations(cx, instanceMethods);
   }
 }

@@ -17,6 +17,8 @@ export interface RustDiagnostic {
 }
 
 export interface RustSpan {
+  /** The .rs file, as rustc names it (a path built from the one it was given). */
+  file_name: string;
   line_start: number;
   is_primary: boolean;
   label: string | null;
@@ -42,7 +44,7 @@ export function runRustc(rsFile: string, bin: string, crateName: string): RustcR
   return { started: true, ok: result.status === 0, errors: parseRustcErrors(result.stderr) };
 }
 
-/** The error diagnostics in rustc's JSON stderr (warnings and notes are dropped). */
+/** The error diagnostics in rustc's JSON stderr (warnings and notes are dropped). Some have no spans. */
 export function parseRustcErrors(stderr: string): RustDiagnostic[] {
   const errors: RustDiagnostic[] = [];
   for (const line of stderr.split("\n")) {
@@ -52,7 +54,8 @@ export function parseRustcErrors(stderr: string): RustDiagnostic[] {
     } catch {
       continue; // not a JSON line
     }
-    if (d.level === "error" && d.spans.length) errors.push(d);
+    // rustc ends with "aborting due to N previous errors", which says nothing new.
+    if (d.level === "error" && !d.message.startsWith("aborting due to")) errors.push(d);
   }
   return errors;
 }

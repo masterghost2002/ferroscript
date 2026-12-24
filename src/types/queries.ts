@@ -28,9 +28,13 @@ const F = ts.TypeFlags;
 // Symbols and declarations
 // ---------------------------------------------------------------------------------------------
 
-/** The symbol a name refers to, if any. */
+/**
+ * The symbol a name refers to, if any. An imported name points at the `import { x }` first
+ * (an "alias" symbol); `checker.getAliasedSymbol` follows it to the real declaration.
+ */
 export function symbolOf(cx: Ctx, node: ts.Node): ts.Symbol | undefined {
-  return cx.checker.getSymbolAtLocation(node);
+  const s = cx.checker.getSymbolAtLocation(node);
+  return s && s.flags & ts.SymbolFlags.Alias ? cx.checker.getAliasedSymbol(s) : s;
 }
 
 /** The type of an expression or type node, as TypeScript sees it at that spot. */
@@ -48,9 +52,9 @@ export function declarationOf(cx: Ctx, node: ts.Node): ts.Declaration | undefine
   return s && (s.valueDeclaration ?? s.declarations?.[0]);
 }
 
-/** True if the declaration is in the user's file, and not in the prelude. */
+/** True if the declaration is in one of the user's files, and not in the prelude. */
 export function isUserDeclaration(cx: Ctx, decl: ts.Node | undefined): decl is ts.Declaration {
-  return !!decl && decl.getSourceFile() === cx.file;
+  return !!decl && cx.files.includes(decl.getSourceFile());
 }
 
 // ---------------------------------------------------------------------------------------------

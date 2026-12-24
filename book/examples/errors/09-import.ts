@@ -1,1 +1,2 @@
-import { helper } from "./helper";
+import { random } from "rand";
+console.log(random());

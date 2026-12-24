@@ -1,0 +1,90 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nmod shop;\nuse crate::shop::cart::{Cart, Item, Summary};\nuse crate::shop::money::{TAX_RATE, with_tax as price_with_tax};\n\npub fn main() {\n    let mut cart = Cart::new();\n    let pen: Item = Item { name: \"pen\".to_string(), price: 2.0 };\n    cart.add(pen);\n    cart.add(Item { name: \"book\".to_string(), price: 12.5 });\n    println!(\"{}\", cart.describe());\n    println!(\"tax {}, 10 costs {:.2}\", TAX_RATE, price_with_tax(10.0));\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  10,
+  10
+ ],
+ "errors": [],
+ "modules": [
+  {
+   "path": "shop/money.rs",
+   "rust": "pub const TAX_RATE: f64 = 0.18;\n\npub fn with_tax(price: f64) -> f64 {\n    price * (1.0 + TAX_RATE)\n}\n",
+   "map": [
+    1,
+    1,
+    3,
+    4,
+    4,
+    4
+   ],
+   "source": "shop/money.ts"
+  },
+  {
+   "path": "shop.rs",
+   "rust": "pub mod money;\npub mod cart;\n",
+   "map": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "path": "shop/cart.rs",
+   "rust": "use crate::shop::money::with_tax;\n\n#[derive(Debug, Clone, PartialEq)]\npub struct Item {\n    pub name: String,\n    pub price: f64,\n}\n\npub trait Summary {\n    fn describe(&self) -> String;\n}\n\n#[derive(Debug, Clone, PartialEq)]\npub struct Cart {\n    pub items: Vec<Item>,\n}\n\nimpl Cart {\n    pub fn new() -> Self {\n        let mut items: Vec<Item> = vec![];\n        Self { items }\n    }\n\n    pub fn add(&mut self, item: Item) {\n        self.items.push(item);\n    }\n\n    pub fn total(&self) -> f64 {\n        with_tax(self.items.iter().fold(0.0_f64, |sum, i| sum + i.price))\n    }\n}\n\nimpl Summary for Cart {\n    fn describe(&self) -> String {\n        format!(\"{} items, {:.2} with tax\", self.items.len(), self.total())\n    }\n}\n",
+   "map": [
+    0,
+    0,
+    3,
+    3,
+    4,
+    5,
+    5,
+    5,
+    8,
+    9,
+    9,
+    9,
+    12,
+    12,
+    13,
+    13,
+    13,
+    12,
+    12,
+    13,
+    13,
+    13,
+    13,
+    15,
+    16,
+    16,
+    16,
+    19,
+    20,
+    20,
+    20,
+    20,
+    12,
+    23,
+    24,
+    24,
+    24,
+    24
+   ],
+   "source": "shop/cart.ts"
+  }
+ ]
+}

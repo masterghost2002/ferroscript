@@ -13,6 +13,7 @@ Ferroscript lets you write TypeScript and get a real, compiled Rust program. You
 7. [Collections and loops](07-collections-and-loops.md): arrays, `Map`, `Set`, text methods, every kind of loop
 8. [Closures, pointers and threads](08-closures-pointers-and-threads.md): `move`, `FnMut`, `Box`, `Rc`, `Arc`, `Mutex`, `spawn`
 9. [Escape hatch and limits](09-escape-hatch-and-limits.md): raw Rust, `@Derive`, what isn't supported yet, things to know
+10. [Files and modules](10-files-and-modules.md): `export` and `import`, one Rust module per file
 
 ## The examples are real
 

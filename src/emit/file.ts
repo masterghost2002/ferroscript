@@ -8,14 +8,19 @@
  *   - everything else goes into a generated `fn main()`.
  * If the file declares its own `function main()`, loose statements aren't allowed (only a
  * `main()` call, which we drop since Rust calls main itself).
+ *
+ * An imported file is a module (compiler/modules.ts): it starts with `pub mod` lines for the
+ * modules inside it and `use` lines for its imports (imports.ts), and has only items, no main.
  */
 import ts from "typescript";
 import { positionOf, type Ctx } from "../compiler/context.ts";
 import { CompileError, fail } from "../compiler/diagnostics.ts";
 import { symbolOf } from "../types/queries.ts";
 import { skipParens } from "../util/ast.ts";
+import type { ModuleFile } from "../compiler/modules.ts";
 import { constValue } from "./classes.ts";
 import { rawRustCode } from "./expressions.ts";
+import { addImport, addTraitImports, useLines, type Uses } from "./imports.ts";
 import { lineMarker } from "./layout.ts";
 import { constType } from "./rust-types.ts";
 import { emitStatement } from "./statements.ts";
@@ -26,17 +31,22 @@ const ALLOWED_LINTS = "#![allow(dead_code, unused_mut, unused_parens, unused_var
 /** rust`...` at the top level that starts like a Rust item. */
 const RUST_ITEM = /^\s*(\/\/|#|use |pub |fn |struct |enum |impl|trait |mod |unsafe |static |const |macro_rules!|extern )/;
 
-/** The Rust text of the whole file, still with line markers (see layout.ts). */
-export function emitFile(cx: Ctx): string {
+/** The Rust text of one file (`cx.file`), still with line markers (see layout.ts). */
+export function emitFile(cx: Ctx, module: ModuleFile): string {
+  const isRoot = module.path.length === 0;
   const statements = cx.file.statements;
-  const hasMain = statements.some((s) => ts.isFunctionDeclaration(s) && s.name?.text === "main");
+  const hasMain = isRoot && statements.some((s) => ts.isFunctionDeclaration(s) && s.name?.text === "main");
+  const uses: Uses = new Map();
   let items = "";
   let mainBody = "";
 
   for (const s of statements) {
     try {
-      if (ts.isExportDeclaration(s)) continue;
-      if (ts.isImportDeclaration(s)) fail(s, "Imports aren't supported yet. Keep the program in one file.");
+      if (ts.isExportDeclaration(s)) continue; // `export { x }`: everything is `pub` already
+      if (ts.isImportDeclaration(s)) {
+        addImport(cx, uses, s);
+        continue;
+      }
       if (ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s) || ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s) || ts.isEnumDeclaration(s)) {
         items += emitStatement(cx, s);
         continue;
@@ -52,7 +62,8 @@ export function emitFile(cx: Ctx): string {
         items += lineMarker(cx, s) + rawRustCode(cx, e) + "\n\n";
         continue;
       }
-      if (hasMain && e && ts.isCallExpression(e) && e.expression.getText(cx.file) === "main") continue;
+      if (hasMain && e && ts.isCallExpression(e) && e.expression.getText() === "main") continue;
+      if (!isRoot) fail(s, "An imported file can only declare things: functions, types and constants. Move this into a function.");
       if (hasMain) fail(s, "Move this inside main().");
       mainBody += emitStatement(cx, s);
     } catch (error) {
@@ -61,7 +72,14 @@ export function emitFile(cx: Ctx): string {
     }
   }
 
-  let text = ALLOWED_LINTS + "\n\n" + items;
-  if (!hasMain) text += `fn main() {\n${mainBody}}\n`;
+  addTraitImports(cx, uses);
+  const head = moduleLines(module) + useLines(uses);
+  let text = (isRoot ? ALLOWED_LINTS + "\n\n" : "") + (head ? head + "\n" : "") + items;
+  if (isRoot && !hasMain) text += `fn main() {\n${mainBody}}\n`;
   return text;
+}
+
+/** `mod shop;` in the crate root, `pub mod money;` in a module, for the modules inside it. */
+export function moduleLines(module: ModuleFile): string {
+  return module.children.map((child) => `${module.path.length ? "pub " : ""}mod ${child};\n`).join("");
 }

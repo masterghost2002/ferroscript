@@ -65,7 +65,8 @@ async function check(entry: Entry): Promise<Outcome> {
     await run("rustc", rustcArgs(rsFile, bin, name), { maxBuffer: 1e8 });
   } catch (error) {
     const first = parseRustcErrors(String((error as { stderr?: string }).stderr ?? ""))[0];
-    const line = first ? result.map[first.spans.find((s) => s.is_primary)!.line_start - 1] : 0;
+    const primary = first?.spans.find((s) => s.is_primary);
+    const line = primary ? result.map[primary.line_start - 1] : 0;
     return { status: "rustc-error", reason: `port.ts:${line}: ${first?.message ?? "rustc failed"}` };
   }
 

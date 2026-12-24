@@ -1,0 +1,10 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 1,
+   "file": "lib/settings.ts",
+   "msg": "An imported file can only declare things: functions, types and constants. Move this into a function."
+  }
+ ]
+}

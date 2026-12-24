@@ -94,7 +94,7 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
 
   // `implements Greeter` → which methods belong in `impl Greeter for Person`
   const impls = parents.map((h) => {
-    const traitName = h.expression.getText(cx.file);
+    const traitName = h.expression.getText();
     const trait = cx.decls.traits.get(traitName);
     if (!trait) fail(h, `Rust has no class inheritance. Make "${traitName}" an interface or abstract class, or keep it as a field.`);
     const traitMethods = (trait.members as readonly ts.Node[]).map((m) => nameText((m as ts.NamedDeclaration).name));
@@ -112,7 +112,7 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
 
   for (const i of impls) {
     const own = methods.filter((m) => i.traitMethods.includes(nameText(m.name))).map((m) => emitFunction(cx, m, { self: true, pub: false }));
-    out += `${lineMarker(cx, i.heritage)}impl${generics} ${i.heritage.getText(cx.file)} for ${name}${genericNames} {\n${own.join("")}}\n\n`;
+    out += `${lineMarker(cx, i.heritage)}impl${generics} ${i.heritage.getText()} for ${name}${genericNames} {\n${own.join("")}}\n\n`;
   }
   if (methods.some((m) => nameText(m.name) === "toString")) {
     out +=
@@ -148,7 +148,7 @@ function emitOperatorImpl(cx: Ctx, n: ts.ClassDeclaration, m: ts.MethodDeclarati
 /** The first `a + b` (or `-`, `*`...) in the file that calls `method`. */
 function findOperatorUse(cx: Ctx, method: ts.MethodDeclaration): OperatorCall | undefined {
   let found: OperatorCall | undefined;
-  walk(cx.file, (x) => {
+  for (const file of cx.files) walk(file, (x) => {
     const call = !found && ts.isBinaryExpression(x) ? operatorCall(cx.checker, x) : undefined;
     if (call?.method === method) found = call;
   });

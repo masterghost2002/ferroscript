@@ -20,7 +20,7 @@ import { fieldType } from "./rust-types.ts";
 
 /** Pass 3: record the Rust text of every struct's and enum's field types in `cx.fieldTypeText`. */
 export function collectFieldTypes(cx: Ctx): void {
-  walk(cx.file, (n) => {
+  for (const file of cx.files) walk(file, (n) => {
     try {
       const text = fieldTypesOf(cx, n);
       if (text) cx.fieldTypeText.set(text.name, text.types);

@@ -6,14 +6,18 @@
  * signature tells you what it depends on, and two compilations can never mix their state.
  * (TypeScript's own checker does the opposite: it is one giant closure. Both work.)
  *
+ * A program can be several files (`import`). The analysis passes look at all of them at once,
+ * then each file is printed with its own copy of the context whose `file` is that file.
+ *
  * The fields are filled in order by compile():
- *   1. checker + file            from TypeScript              (compiler/program.ts)
+ *   1. checker, files, file      from TypeScript              (compiler/program.ts)
  *   2. decls                     the user's types             (analysis/declarations.ts)
  *   3. mutated, mutatingMethods  what needs `mut`             (analysis/mutation.ts)
  *   4. fieldTypeText             input for #[derive(...)]     (analysis/derives.ts)
  *   5. topConsts                 file-level constants         (analysis/constants.ts)
  *   6. everything else           state while printing Rust    (emit/*)
  */
+import path from "node:path";
 import type ts from "typescript";
 import type { Declarations } from "../analysis/declarations.ts";
 import type { Diagnostic } from "./diagnostics.ts";
@@ -47,6 +51,9 @@ export interface Scope {
 
 export interface Ctx {
   readonly checker: ts.TypeChecker;
+  /** Every file of the user's program: the main file first, then the ones it imports. */
+  readonly files: readonly ts.SourceFile[];
+  /** The file being printed. */
   readonly file: ts.SourceFile;
   readonly decls: Declarations;
 
@@ -89,9 +96,19 @@ export function withScope<T>(cx: Ctx, scope: Scope, body: () => T): T {
   }
 }
 
-/** 1-based line and column of a node (or a raw text offset) in the user's file. */
-export function positionOf(cx: Ctx, at: ts.Node | number): { line: number; col: number } {
-  const offset = typeof at === "number" ? at : at.getStart(cx.file);
-  const p = cx.file.getLineAndCharacterOfPosition(offset);
-  return { line: p.line + 1, col: p.character + 1 };
+/**
+ * 1-based line and column of a node (or a raw text offset in the file being printed), plus the
+ * file when it isn't the main one. Spread it into a Diagnostic: `{ ...positionOf(cx, node), msg }`.
+ */
+export function positionOf(cx: Ctx, at: ts.Node | number): { line: number; col: number; file?: string } {
+  const file = typeof at === "number" ? cx.file : at.getSourceFile();
+  const offset = typeof at === "number" ? at : at.getStart(file);
+  const p = file.getLineAndCharacterOfPosition(offset);
+  const where = { line: p.line + 1, col: p.character + 1 };
+  return file === cx.files[0] ? where : { ...where, file: relativeName(cx.files[0], file) };
+}
+
+/** `shop/money.ts`: a file's path from the main file's folder, with `/` on every system. */
+export function relativeName(main: ts.SourceFile, file: ts.SourceFile): string {
+  return path.relative(path.dirname(main.fileName), file.fileName).split(path.sep).join("/");
 }

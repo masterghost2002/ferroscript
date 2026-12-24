@@ -64,12 +64,14 @@ A node knows where it is, in characters from the start of the file:
 - `node.end`: one past the last character.
 - `node.getText(sourceFile)`: the source text from `getStart` to `end`.
 
-Error messages need the real start, so we use `getStart` and turn the offset into a line and column (`src/compiler/context.ts:94`):
+The `sourceFile` argument is only a shortcut: offsets mean nothing without the file they count in. Pass the wrong file and you get a slice of the wrong text, with no error. Leave it out and the node walks up its parents to `node.getSourceFile()`. Ferroscript leaves it out, because once a program has several files (chapter 10 of the book), printing one file often reads declarations from another.
+
+Error messages need the real start, so we use `getStart` and turn the offset into a line and column in the node's own file (`src/compiler/context.ts:103`):
 
 ```ts
-const offset = typeof at === "number" ? at : at.getStart(cx.file);
-const p = cx.file.getLineAndCharacterOfPosition(offset);
-return { line: p.line + 1, col: p.character + 1 };
+const file = typeof at === "number" ? cx.file : at.getSourceFile();
+const offset = typeof at === "number" ? at : at.getStart(file);
+const p = file.getLineAndCharacterOfPosition(offset);
 ```
 
 TypeScript counts lines and columns from 0; editors and our messages count from 1.
