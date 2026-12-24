@@ -1,0 +1,6 @@
+circle 3.1
+circle has area 12.57
+square has area 4.00
+total 10
+9 1.5
+Rex says hi

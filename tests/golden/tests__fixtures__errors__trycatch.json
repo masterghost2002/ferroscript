@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 1,
+   "msg": "Rust has no try/catch. Return a Result, then use Try(...) or match(...)."
+  }
+ ]
+}

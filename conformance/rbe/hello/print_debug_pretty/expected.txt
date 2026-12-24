@@ -1,0 +1,4 @@
+Person {
+    name: "Peter",
+    age: 27,
+}

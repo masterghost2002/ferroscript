@@ -1,0 +1,14 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let names: Vec<String> = vec![\"Asha\".to_string(), \"Ravi\".to_string()];\n    let first = names[0];\n    println!(\"{} {:?}\", first, names);\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  3,
+  3,
+  3
+ ],
+ "errors": []
+}

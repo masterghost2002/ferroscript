@@ -1,82 +1,92 @@
-# ts2rs
+# Ferroscript
 
 Write TypeScript, get a real Rust program.
 
+Ferroscript takes a `.ts` file, checks it with TypeScript, translates it to Rust, and compiles that with `rustc`. You write the TypeScript you already know, plus a few types for Rust ideas (`i32`, `Ref<T>`, `Result<T, E>`). Every error, including Rust's ownership errors, is reported on your TypeScript line.
+
+```ts
+type Shape =
+  | { kind: "circle"; radius: f64 }
+  | { kind: "rect"; width: f64; height: f64 }
+  | { kind: "empty" };
+
+function area(shape: Ref<Shape>): f64 {
+  switch (shape.kind) {
+    case "circle": return Math.PI * shape.radius ** 2;
+    case "rect": return shape.width * shape.height;
+    case "empty": return 0;
+  }
+}
+```
+
+becomes (from `ferro show examples/tour.ts`)
+
+```rust
+pub fn area(shape: &Shape) -> f64 {
+    match shape {
+        Shape::Circle { radius: shape_radius } => {
+            return std::f64::consts::PI * (*shape_radius).powf(2.0);
+        }
+        Shape::Rect { width: shape_width, height: shape_height } => {
+            return *shape_width * *shape_height;
+        }
+        Shape::Empty => {
+            return 0.0;
+        }
+    }
+}
+```
+
 ## Start
 
-You need Node.js and Rust (https://rustup.rs).
+You need Node.js 22.18 or newer, [pnpm](https://pnpm.io) and Rust ([rustup.rs](https://rustup.rs)).
 
 ```
-npm install
-node src/cli.js run examples/tour.ts     # build and run
-node src/cli.js show examples/tour.ts    # only print the Rust code
-node src/cli.js build examples/tour.ts   # save the .rs file and the program in out/
-npm test
+pnpm install
+pnpm link --global              # puts the `ferro` command on your path
+
+ferro run examples/tour.ts      # build and run
+ferro show examples/tour.ts     # only print the Rust code
+ferro build examples/tour.ts    # save the .rs file and the program in out/
 ```
 
-Put your own `.ts` files in this folder so your editor picks up `rust.d.ts` (autocomplete and red lines).
+To get red lines in your editor, put your programs in a folder with this `tsconfig.json`:
 
-## How it works
-
-1. TypeScript reads your file and checks the types.
-2. ts2rs turns it into Rust.
-3. `rustc` compiles that and checks memory safety. Its errors are shown on your TypeScript lines.
-
-## What becomes what
-
-| You write | Rust gets |
-|---|---|
-| `interface` with only fields | `struct` |
-| `interface` with methods, `abstract class` | `trait` |
-| `class` | `struct` + `impl` |
-| `{ kind: "a"; ... } \| { kind: "b"; ... }` | `enum` with data |
-| `"up" \| "down"` | simple `enum` |
-| `switch` | `match` |
-| `T \| null` | `Option<T>` |
-| `throw` in a function that returns `Result` | `return Err(...)` |
-| `camelCase` | `snake_case` |
-
-`mut`, `&self` and `&mut self` are worked out for you.
-
-## New ideas to learn
-
-**Ownership.** Passing an object or array to a function gives it away. You can't use it afterwards unless the function only borrows it.
-
-```ts
-function show(user: Ref<User>) {}   // borrows, only reads
-function rename(user: Mut<User>) {} // borrows, can change
-function store(user: User) {}       // takes it for good
-store(clone(user));                 // give away a copy
+```json
+{ "extends": "<path to ferroscript>/prelude/tsconfig.json", "include": ["*.ts"] }
 ```
 
-You call all of them normally. The `&` is added for you.
+## Learn the language
 
-**Number types.** `number` is `f64`. For whole numbers write `i32`, `u64`, `usize` and so on. Convert with `x as f64`.
+**[The Ferroscript Book](book/README.md)** explains every feature for TypeScript developers: numbers and text, ownership, structs and traits, enums, Option and Result, collections, closures and threads, and the escape hatch for raw Rust. Every example in it is a real program that the tests run.
 
-**Errors.** There is no try/catch. Return `Result<T, E>` with `Ok(...)` or `Err(...)`. `Try(call())` gives the value or passes the error up. `match(r, { Ok: v => ..., Err: e => ... })` handles both.
+## Work on the compiler
 
-**Text.** `string` owns its text, `str` is borrowed text and good for parameters.
+The compiler is about 4,000 lines of commented TypeScript, split into small modules. There's no JavaScript in the repo: Node runs the `.ts` files directly.
 
-**Sharing.** `Box`, `Rc`, `Arc`, `RefCell`, `Mutex` and `spawn` work like in Rust: `Arc.new(Mutex.new<i32>(0))`.
-
-**Rust derives.** Common ones are added for you. For more, put `/** @derive Copy */` above the type.
-
-**Anything else.** Write Rust directly:
-
-```ts
-const n = rust<i32>`some_rust_call()`;
+```
+src/
+  compiler/   compile() pipeline, the shared context, diagnostics, loading the TS program
+  analysis/   passes that run before printing: declarations, what needs `mut`, constants
+  types/      questions for the type checker, number kinds, the prelude's names
+  emit/       printing Rust: expressions, operators, calls, statements, loops, declarations
+  cli/        the `ferro` command and rustc error mapping
+  util/       AST and naming helpers
+prelude/      rust.d.ts: Rust's ideas described as TypeScript types
+book/         the user guide, with its example programs
+learn/        modules for learning the TypeScript compiler API through this codebase
+conformance/  Rust by Example ported to Ferroscript: the scoreboard for what's supported
+tests/        snapshot tests (exact Rust output) and end-to-end tests (rustc + run)
 ```
 
-## Not supported yet
+```
+pnpm test           # snapshot + end-to-end tests
+pnpm test:update    # accept intended output changes, then review them in git diff
+pnpm typecheck      # type-check the compiler itself
+```
 
-- Several files, imports and crates from crates.io
-- async/await
-- Named lifetimes, macros and `unsafe`, except inside `rust` blocks
-- Operators on your own types, and associated types in traits
+Start with [learn/README.md](learn/README.md) for a guided tour of the compiler.
 
-## Good to know
+## Status
 
-- `text.length` counts characters, not UTF-16 units like JavaScript.
-- `7 / 2` is `3` for `i32` and `3.5` for `number`.
-- Numbers that get too big stop the program instead of wrapping around.
-- Array callbacks such as `filter` may copy items. For very hot loops, use `for`.
+Ferroscript is young. It handles one file at a time, with no crates, async, macros or named lifetimes yet (raw `rust` blocks cover the gaps). The [conformance scoreboard](conformance/) shows how much of Rust by Example it can express today.

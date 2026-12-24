@@ -1,0 +1,4 @@
+x is borrowed in Borrowed(18)
+x and y are borrowed in NamedBorrowed { x: 18, y: 15 }
+x is borrowed in Ref(18)
+y is *not* borrowed in Num(15)

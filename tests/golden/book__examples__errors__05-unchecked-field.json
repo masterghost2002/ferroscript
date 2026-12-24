@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 12,
+   "msg": "Property 'radius' does not exist on type 'Ref<Shape>'.\n  Property 'radius' does not exist on type '{ kind: \"rect\"; width: f64; height: f64; } & { __ref?: true | undefined; }'."
+  }
+ ]
+}

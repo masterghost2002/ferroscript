@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 1,
+   "msg": "Move this inside main()."
+  }
+ ]
+}

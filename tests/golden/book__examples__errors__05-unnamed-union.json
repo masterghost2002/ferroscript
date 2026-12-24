@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 18,
+   "msg": "Give this union a name first: type Name = ... Rust needs a named enum."
+  }
+ ]
+}

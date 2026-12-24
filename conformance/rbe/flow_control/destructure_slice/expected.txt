@@ -1,0 +1,1 @@
+array[0] = 1, array[2] = 6 and array[1] was ignored

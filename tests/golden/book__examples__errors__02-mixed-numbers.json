@@ -1,0 +1,16 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub const PRICE: f64 = 2.5;\n\npub const QTY: i32 = 3;\n\nfn main() {\n    println!(\"{}\", PRICE * QTY);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3
+ ],
+ "errors": []
+}

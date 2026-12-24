@@ -1,0 +1,2 @@
+Tell me about (0, -2, 3)
+First is `0`, `y` is -2, and `z` is 3

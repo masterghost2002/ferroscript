@@ -1,0 +1,4 @@
+Point has coordinates: (0, 0, 0)
+Point has coordinates: (0, 0, 0)
+Point has coordinates: (5, 2, 1)
+Point now has coordinates: (5, 2, 1)

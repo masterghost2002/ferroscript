@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 21,
+   "msg": "\"x\" may be empty. Rust needs a check on its own: if (x !== null) { ... } on a plain variable, or use x! if you are sure."
+  }
+ ]
+}

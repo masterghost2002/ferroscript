@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 27,
+   "msg": "Rust has no ++ or -- inside an expression. Put it on its own line."
+  }
+ ]
+}

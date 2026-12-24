@@ -1,0 +1,16 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn longer(a: &str, b: &str) -> &str {\n    if a.chars().count() > b.chars().count() { a } else { b }\n}\n\nfn main() {\n    println!(\"{}\", longer(\"hi\", \"hello\"));\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  2,
+  4,
+  4,
+  4
+ ],
+ "errors": []
+}

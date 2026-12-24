@@ -1,0 +1,4 @@
+The first doubled is 84
+Error: please use a vector with at least one element
+Error: the provided string could not be parsed as int
+  Caused by: invalid digit found in string

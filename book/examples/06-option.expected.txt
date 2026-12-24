@@ -1,0 +1,6 @@
+found Ravi
+true None
+Some("asha@example.com") asha@example.com no email
+Hello, friend Asha / Hello, Dr. Ravi
+30 0
+Some(7) 14 -1

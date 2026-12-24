@@ -1,0 +1,3 @@
+The first doubled is Ok(Some(84))
+The first doubled is Ok(None)
+The first doubled is Err(ParseIntError { kind: InvalidDigit })

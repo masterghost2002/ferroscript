@@ -1,4 +1,19 @@
+// Settings for the Ferroscript compiler's own source code (src/ and the test runners).
+// Ferroscript *programs* (examples/, tests/fixtures/, book/examples/) use prelude/tsconfig.json instead.
 {
-  "compilerOptions": { "strict": true, "noLib": true, "noEmit": true, "target": "ES5", "ignoreDeprecations": "5.0", "types": [], "moduleDetection": "force" },
-  "include": ["rust.d.ts", "examples/*.ts", "tests/*.ts", "*.ts"]
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
+    // Node runs our .ts files directly by deleting the types. These two settings make tsc reject
+    // anything that can't simply be deleted (enums, namespaces, constructor parameter properties).
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true
+  },
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/*.test.ts", "tests/helpers/**/*.ts"]
 }

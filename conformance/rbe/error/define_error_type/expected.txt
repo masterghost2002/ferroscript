@@ -1,0 +1,3 @@
+The first doubled is 84
+Error: invalid first item to double
+Error: invalid first item to double

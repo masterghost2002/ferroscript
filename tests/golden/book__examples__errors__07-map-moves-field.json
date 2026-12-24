@@ -1,0 +1,20 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq)]\npub struct Item {\n    pub name: String,\n    pub price: f64,\n}\n\nfn main() {\n    let items: Vec<Item> = vec![Item { name: \"pen\".to_string(), price: 2.0 }];\n    let names = items.iter().map(|i| i.name).collect::<Vec<_>>();\n    println!(\"{:?}\", names);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  3,
+  4,
+  4,
+  4
+ ],
+ "errors": []
+}

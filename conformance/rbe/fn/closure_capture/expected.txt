@@ -1,0 +1,5 @@
+`color`: green
+`color`: green
+`count`: 1
+`count`: 2
+`movable`: 3

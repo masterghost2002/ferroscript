@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 7,
+   "msg": "Type 'string' is not assignable to type 'i32'.\n  Type 'string' is not assignable to type 'number'."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 11,
+   "msg": "Say what type this object is, like const p: Point = { ... }"
+  }
+ ]
+}

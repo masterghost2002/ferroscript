@@ -1,0 +1,3 @@
+2 2
+counter 10
+from a thread 42

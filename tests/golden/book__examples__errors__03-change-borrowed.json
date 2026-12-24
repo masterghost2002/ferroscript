@@ -1,0 +1,21 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct User {\n    pub name: String,\n    pub age: u32,\n}\n\npub fn rename(u: &User) {\n    u.name = \"x\".to_string();\n}\n\nfn main() {\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3
+ ],
+ "errors": []
+}

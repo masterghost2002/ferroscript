@@ -1,0 +1,23 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn divide(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"can't divide by zero\".to_string());\n    }\n    Ok(a / b)\n}\n\npub fn half(n: i32) -> i32 {\n    divide(n, 2)?\n}\n\nfn main() {\n    println!(\"{}\", half(8));\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  5,
+  6,
+  6,
+  6,
+  6,
+  8,
+  8,
+  8
+ ],
+ "errors": []
+}

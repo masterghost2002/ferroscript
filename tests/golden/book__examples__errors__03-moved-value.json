@@ -1,0 +1,14 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let a: String = \"hi\".to_string();\n    let b = a;\n    println!(\"{} {}\", a, b);\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  3,
+  3,
+  3
+ ],
+ "errors": []
+}

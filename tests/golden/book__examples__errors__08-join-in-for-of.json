@@ -1,0 +1,15 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let jobs: Vec<std::thread::JoinHandle<i32>> = vec![std::thread::spawn(|| (1 as i32)), std::thread::spawn(|| (2 as i32))];\n    for j in jobs.iter() {\n        println!(\"{}\", j.join().unwrap());\n    }\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "errors": []
+}

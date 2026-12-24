@@ -1,0 +1,18 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn greet(name: &str) -> String {\n    format!(\"Hello, {}!\", name)\n}\n\npub fn main() {\n    println!(\"{}\", greet(\"Ferroscript\"));\n    let year: i32 = 2026;\n    println!(\"next year is {}\", year + 1);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  5,
+  6,
+  7,
+  8,
+  8,
+  8
+ ],
+ "errors": []
+}
