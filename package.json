@@ -17,6 +17,7 @@
   "scripts": {
     "ferro": "node src/cli/main.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "conformance": "node scripts/conformance.ts",
     "test": "node --test --test-reporter=spec \"tests/**/*.test.ts\"",
     "test:update": "UPDATE_GOLDEN=1 node --test \"tests/golden.test.ts\""
   },

@@ -1,0 +1,4 @@
+Find 2 in vec1: Some(2)
+Find 2 in vec2: None
+Find 2 in array1: Some(2)
+Find 2 in array2: None

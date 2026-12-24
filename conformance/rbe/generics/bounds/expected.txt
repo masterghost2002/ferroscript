@@ -1,0 +1,2 @@
+Rectangle { length: 3.0, height: 4.0 }
+Area: 12

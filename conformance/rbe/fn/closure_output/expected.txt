@@ -1,0 +1,3 @@
+This is a: Fn
+This is a: FnMut
+This is a: FnOnce

@@ -1,0 +1,4 @@
+`print_one`: x is 7
+`print_multi`: x is 7, y is 9
+`print_one`: x is 7
+`print_one`: x is 4

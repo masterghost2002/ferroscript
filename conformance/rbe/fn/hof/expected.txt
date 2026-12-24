@@ -1,0 +1,3 @@
+Find the sum of all the numbers with odd squares under 1000
+imperative style: 256
+functional style: 256

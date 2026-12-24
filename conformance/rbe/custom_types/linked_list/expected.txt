@@ -1,0 +1,2 @@
+linked list has length: 3
+(3, (2, (1, End)))

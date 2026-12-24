@@ -1,0 +1,7 @@
+Compare structures:
+Display: (0, 14)
+Debug: MinMax(0, 14)
+The big range is (-300, 300) and the small is (-3, 3)
+Compare points:
+Display: x: 3.3, y: 7.2
+Debug: Point2D { x: 3.3, y: 7.2 }

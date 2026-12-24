@@ -1,0 +1,4 @@
+> Foo.add(Bar) was called
+Foo + Bar = FooBar
+> Bar.add(Foo) was called
+Bar + Foo = BarFoo

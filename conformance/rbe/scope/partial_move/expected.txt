@@ -1,0 +1,3 @@
+The person's age is 20
+The person's name is Alice
+The person's age from person struct is 20

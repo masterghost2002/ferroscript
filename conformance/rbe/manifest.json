@@ -1,0 +1,562 @@
+[
+ {
+  "id": "hello/hello",
+  "chapter": "hello",
+  "source": "src/hello.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "hello/print_debug_pretty",
+  "chapter": "hello",
+  "source": "src/hello/print/print_debug.md#3",
+  "status": "ts-error",
+  "reason": "port.ts:12:15: Cannot find name 'JSON'.",
+  "feature": "debug-format"
+ },
+ {
+  "id": "hello/print_display",
+  "chapter": "hello",
+  "source": "src/hello/print/print_display.md#2",
+  "status": "wrong-output",
+  "reason": "line 3: expected \"Debug: MinMax(0, 14)\", got \"Debug: (0, 14)\"",
+  "feature": "debug-format",
+  "also": [
+   "tuple-struct"
+  ]
+ },
+ {
+  "id": "hello/testcase_list",
+  "chapter": "hello",
+  "source": "src/hello/print/print_display/testcase_list.md#2",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "hello/fmt",
+  "chapter": "hello",
+  "source": "src/hello/print/fmt.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "primitives/literals",
+  "chapter": "primitives",
+  "source": "src/primitives/literals.md",
+  "status": "ts-error",
+  "reason": "port.ts:17:71: Expected 0 arguments, but got 1.",
+  "feature": "format-radix",
+  "also": [
+   "format-width"
+  ]
+ },
+ {
+  "id": "primitives/tuples",
+  "chapter": "primitives",
+  "source": "src/primitives/tuples.md",
+  "status": "ts-error",
+  "reason": "port.ts:42:24: Cannot find name 'JSON'.",
+  "feature": "debug-format",
+  "also": [
+   "tuple-struct"
+  ]
+ },
+ {
+  "id": "custom_types/structs",
+  "chapter": "custom_types",
+  "source": "src/custom_types/structs.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "custom_types/enum",
+  "chapter": "custom_types",
+  "source": "src/custom_types/enum.md#1",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "custom_types/c_like",
+  "chapter": "custom_types",
+  "source": "src/custom_types/enum/c_like.md",
+  "status": "ts-error",
+  "reason": "port.ts:20:57: Expected 0 arguments, but got 1.",
+  "feature": "format-radix",
+  "also": [
+   "format-width"
+  ]
+ },
+ {
+  "id": "custom_types/linked_list",
+  "chapter": "custom_types",
+  "source": "src/custom_types/enum/testcase_linked_list.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "variable_bindings/bindings",
+  "chapter": "variable_bindings",
+  "source": "src/variable_bindings.md",
+  "status": "rustc-error",
+  "reason": "port.ts:4: mismatched types (expected `()`, found `Option<_>`)",
+  "feature": "unit-value"
+ },
+ {
+  "id": "types/inference",
+  "chapter": "types",
+  "source": "src/types/inference.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "types/alias",
+  "chapter": "types",
+  "source": "src/types/alias.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "conversion/from",
+  "chapter": "conversion",
+  "source": "src/conversion/from_into.md#2",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "conversion/from_str",
+  "chapter": "conversion",
+  "source": "src/conversion/string.md#3",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "expression/blocks",
+  "chapter": "expression",
+  "source": "src/expression.md#3",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/if_else",
+  "chapter": "flow_control",
+  "source": "src/flow_control/if_else.md",
+  "status": "ts-error",
+  "reason": "port.ts:5:5: Cannot find name 'process'.",
+  "feature": "print-no-newline"
+ },
+ {
+  "id": "flow_control/loop_labels",
+  "chapter": "flow_control",
+  "source": "src/flow_control/loop/nested.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/for_iter",
+  "chapter": "flow_control",
+  "source": "src/flow_control/for.md#5",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/for_iter_mut",
+  "chapter": "flow_control",
+  "source": "src/flow_control/for.md#7",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/match",
+  "chapter": "flow_control",
+  "source": "src/flow_control/match.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/destructure_tuple",
+  "chapter": "flow_control",
+  "source": "src/flow_control/match/destructuring/destructure_tuple.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/destructure_slice",
+  "chapter": "flow_control",
+  "source": "src/flow_control/match/destructuring/destructure_slice.md",
+  "status": "rustc-error",
+  "reason": "port.ts:5: mismatched types (expected `Vec<i32>`, found `(_, _, _)`)",
+  "feature": "array-rest-destructure"
+ },
+ {
+  "id": "flow_control/destructure_enum",
+  "chapter": "flow_control",
+  "source": "src/flow_control/match/destructuring/destructure_enum.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/guard",
+  "chapter": "flow_control",
+  "source": "src/flow_control/match/guard.md#1",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "flow_control/while_let",
+  "chapter": "flow_control",
+  "source": "src/flow_control/while_let.md#2",
+  "status": "ferro-error",
+  "reason": "port.ts:7:9: \"optional\" may be empty. Rust needs a check on its own: if (optional !== null) { ... } on a plain variable, or use optional! if you are sure.",
+  "feature": "option-narrowing"
+ },
+ {
+  "id": "fn/fizzbuzz",
+  "chapter": "fn",
+  "source": "src/fn.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "fn/methods",
+  "chapter": "fn",
+  "source": "src/fn/methods.md",
+  "status": "rustc-error",
+  "reason": "port.ts:63: mismatched types (expected `i32`, found `Box<{integer}>`)",
+  "feature": "explicit-box-new"
+ },
+ {
+  "id": "fn/closure_capture",
+  "chapter": "fn",
+  "source": "src/fn/closures/capture.md#1",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "fn/closure_input",
+  "chapter": "fn",
+  "source": "src/fn/closures/input_parameters.md",
+  "status": "rustc-error",
+  "reason": "port.ts:17: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce` (this closure implements `FnOnce`, not `Fn`)",
+  "feature": "fn-once"
+ },
+ {
+  "id": "fn/closure_output",
+  "chapter": "fn",
+  "source": "src/fn/closures/output_parameters.md",
+  "status": "rustc-error",
+  "reason": "port.ts:3: mismatched types (expected `Box<dyn Fn()>`, found closure)",
+  "feature": "closure-return",
+  "also": [
+   "fnmut-binding"
+  ]
+ },
+ {
+  "id": "fn/iter_find",
+  "chapter": "fn",
+  "source": "src/fn/closures/closure_examples/iter_find.md#2",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "fn/hof",
+  "chapter": "fn",
+  "source": "src/fn/hof.md",
+  "status": "ts-error",
+  "reason": "port.ts:28:24: No overload matches this call.",
+  "feature": "prelude-range-typing"
+ },
+ {
+  "id": "generics/impl",
+  "chapter": "generics",
+  "source": "src/generics/impl.md#2",
+  "status": "ts-error",
+  "reason": "port.ts:13:5: Type 'T' is not assignable to type 'Ref<T>'.",
+  "feature": "generic-ref-typing"
+ },
+ {
+  "id": "generics/bounds",
+  "chapter": "generics",
+  "source": "src/generics/bounds.md#3",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "generics/empty_bounds",
+  "chapter": "generics",
+  "source": "src/generics/bounds/testcase_empty.md",
+  "status": "ferro-error",
+  "reason": "port.ts:5:27: Rust has no class inheritance. Make \"Red\" an interface or abstract class, or keep it as a field.",
+  "feature": "marker-trait"
+ },
+ {
+  "id": "generics/new_types",
+  "chapter": "generics",
+  "source": "src/generics/new_types.md#1",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "generics/assoc_problem",
+  "chapter": "generics",
+  "source": "src/generics/assoc_items/the_problem.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "generics/phantom_units",
+  "chapter": "generics",
+  "source": "src/generics/phantom/testcase_units.md#2",
+  "status": "ts-error",
+  "reason": "port.ts:24:19: Operator '+' cannot be applied to types 'Length<Inch>' and 'Length<Inch>'.",
+  "feature": "operator-overloading",
+  "also": [
+   "phantom-type"
+  ]
+ },
+ {
+  "id": "scope/raii_drop",
+  "chapter": "scope",
+  "source": "src/scope/raii.md#2",
+  "status": "ts-error",
+  "reason": "Cannot find global type 'Disposable'.",
+  "feature": "drop-trait"
+ },
+ {
+  "id": "scope/move_mut",
+  "chapter": "scope",
+  "source": "src/scope/move/mut.md",
+  "status": "rustc-error",
+  "reason": "port.ts:15: mismatched types (expected `Box<{integer}>`, found integer)",
+  "feature": "box-deref-assign"
+ },
+ {
+  "id": "scope/partial_move",
+  "chapter": "scope",
+  "source": "src/scope/move/partial_move.md",
+  "status": "rustc-error",
+  "reason": "port.ts:7: mismatched types (expected `u8`, found `Box<{integer}>`)",
+  "feature": "explicit-box-new",
+  "also": [
+   "ref-pattern"
+  ]
+ },
+ {
+  "id": "scope/borrow_alias",
+  "chapter": "scope",
+  "source": "src/scope/borrow/alias.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "scope/lifetime_fn",
+  "chapter": "scope",
+  "source": "src/scope/lifetime/fn.md",
+  "status": "rustc-error",
+  "reason": "port.ts:17: missing lifetime specifier (expected named lifetime parameter)",
+  "feature": "lifetimes"
+ },
+ {
+  "id": "scope/lifetime_struct",
+  "chapter": "scope",
+  "source": "src/scope/lifetime/struct.md",
+  "status": "rustc-error",
+  "reason": "port.ts:3: missing lifetime specifier (expected named lifetime parameter)",
+  "feature": "lifetimes",
+  "also": [
+   "tuple-struct",
+   "tuple-variant"
+  ]
+ },
+ {
+  "id": "trait/trait",
+  "chapter": "trait",
+  "source": "src/trait.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "trait/derive",
+  "chapter": "trait",
+  "source": "src/trait/derive.md",
+  "status": "wrong-output",
+  "reason": "line 1: expected \"One foot equals Inches(12)\", got \"One foot equals Inches { value: 12 }\"",
+  "feature": "tuple-struct"
+ },
+ {
+  "id": "trait/dyn",
+  "chapter": "trait",
+  "source": "src/trait/dyn.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "trait/ops",
+  "chapter": "trait",
+  "source": "src/trait/ops.md",
+  "status": "ts-error",
+  "reason": "port.ts:22:30: Operator '+' cannot be applied to types 'Foo' and 'Bar'.",
+  "feature": "operator-overloading"
+ },
+ {
+  "id": "trait/drop",
+  "chapter": "trait",
+  "source": "src/trait/drop.md#1",
+  "status": "ts-error",
+  "reason": "Cannot find global type 'Disposable'.",
+  "feature": "drop-trait"
+ },
+ {
+  "id": "trait/iter",
+  "chapter": "trait",
+  "source": "src/trait/iter.md",
+  "status": "ts-error",
+  "reason": "Cannot find global type 'IterableIterator'.",
+  "feature": "iterator-trait"
+ },
+ {
+  "id": "trait/supertraits",
+  "chapter": "trait",
+  "source": "src/trait/supertraits.md",
+  "status": "rustc-error",
+  "reason": "port.ts:25: the trait bound `CSStudent: Student` is not satisfied (unsatisfied trait bound)",
+  "feature": "supertrait-impl"
+ },
+ {
+  "id": "error/option_map",
+  "chapter": "error",
+  "source": "src/error/option_unwrap/map.md",
+  "status": "ferro-error",
+  "reason": "port.ts:33:47: \"chopped\" may be empty. Check it first with if (chopped !== null), or use ?. or !",
+  "feature": "option-narrowing",
+  "also": [
+   "tuple-struct"
+  ]
+ },
+ {
+  "id": "error/option_and_then",
+  "chapter": "error",
+  "source": "src/error/option_unwrap/and_then.md",
+  "status": "ferro-error",
+  "reason": "port.ts:27:55: \"withRecipe\" may be empty. Rust needs a check on its own: if (withRecipe !== null) { ... } on a plain variable, or use withRecipe! if you are sure.",
+  "feature": "option-narrowing"
+ },
+ {
+  "id": "error/option_or",
+  "chapter": "error",
+  "source": "src/error/option_unwrap/defaults.md#1",
+  "status": "ferro-error",
+  "reason": "port.ts:8:52: \"apple\" may be empty. Rust needs a check on its own: if (apple !== null) { ... } on a plain variable, or use apple! if you are sure.",
+  "feature": "option-or"
+ },
+ {
+  "id": "error/question_mark",
+  "chapter": "error",
+  "source": "src/error/result/enter_question_mark.md#1",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "error/option_result",
+  "chapter": "error",
+  "source": "src/error/multiple_error_types/option_result.md#2",
+  "status": "wrong-output",
+  "reason": "line 3: expected \"The first doubled is Err(ParseIntError { kind: InvalidDigit })\", got \"The first doubled is Err(\\\"invalid digit found in string\\\")\"",
+  "feature": "parse-int-error"
+ },
+ {
+  "id": "error/define_error_type",
+  "chapter": "error",
+  "source": "src/error/multiple_error_types/define_error_type.md",
+  "status": "wrong-output",
+  "reason": "runtime panic: invalid first item to double",
+  "feature": "result-alias"
+ },
+ {
+  "id": "error/wrap_error",
+  "chapter": "error",
+  "source": "src/error/multiple_error_types/wrap_error.md",
+  "status": "ferro-error",
+  "reason": "port.ts:22:11: Say what type this object is, like const p: Point = { ... }",
+  "feature": "result-alias",
+  "also": [
+   "match-arm-typing",
+   "match-block-arm"
+  ]
+ },
+ {
+  "id": "std/str",
+  "chapter": "std",
+  "source": "src/std/str.md#1",
+  "status": "ts-error",
+  "reason": "port.ts:7:22: Type 'void' is not an array type or a string type.",
+  "feature": "reverse-returns-array",
+  "also": [
+   "set-dedup",
+   "regex",
+   "string-replace"
+  ]
+ },
+ {
+  "id": "std/hash_alt_key",
+  "chapter": "std",
+  "source": "src/std/hash/alt_key_types.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "std/rc",
+  "chapter": "std",
+  "source": "src/std/rc.md",
+  "status": "pass",
+  "reason": "",
+  "feature": null
+ },
+ {
+  "id": "std/arc",
+  "chapter": "std",
+  "source": "src/std/arc.md",
+  "status": "ts-error",
+  "reason": "port.ts:14:19: Cannot find name 'JSON'.",
+  "feature": "debug-format",
+  "also": [
+   "for-of-consume"
+  ]
+ },
+ {
+  "id": "std_misc/path",
+  "chapter": "std_misc",
+  "source": "src/std_misc/path.md",
+  "status": "ts-error",
+  "reason": "port.ts:1:23: Cannot find module 'path' or its corresponding type declarations.",
+  "feature": "std-path"
+ }
+]

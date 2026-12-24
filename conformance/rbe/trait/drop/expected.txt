@@ -1,0 +1,9 @@
+Exiting block B
+> Dropping d
+> Dropping c
+Just exited block B
+Exiting block A
+> Dropping b
+Just exited block A
+> Dropping a
+end of the main function

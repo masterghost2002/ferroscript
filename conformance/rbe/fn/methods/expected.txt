@@ -1,0 +1,3 @@
+Rectangle perimeter: 14
+Rectangle area: 12
+Destroying Pair(1, 2)

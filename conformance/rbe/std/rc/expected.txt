@@ -1,0 +1,11 @@
+--- rc_a is created ---
+Reference Count of rc_a: 1
+--- rc_a is cloned to rc_b ---
+Reference Count of rc_b: 2
+Reference Count of rc_a: 2
+rc_a and rc_b are equal: true
+Length of the value inside rc_a: 11
+Value of rc_b: Rc examples
+--- rc_b is dropped out of scope ---
+Reference Count of rc_a: 1
+--- rc_a is dropped out of scope ---

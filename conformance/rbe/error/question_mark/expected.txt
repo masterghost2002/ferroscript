@@ -1,0 +1,2 @@
+n is 20
+Error: invalid digit found in string

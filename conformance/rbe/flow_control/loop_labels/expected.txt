@@ -1,0 +1,3 @@
+Entered the outer loop
+Entered the inner loop
+Exited the outer loop

@@ -1,0 +1,1 @@
+first_available_fruit: Some(Orange)
