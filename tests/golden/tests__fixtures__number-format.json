@@ -1,0 +1,19 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn main() {\n    let flags: u32 = 5;\n    let color: u32 = 16746496;\n    let price: f64 = 3.14159;\n    println!(\"bits {:0>8b}\", flags);\n    println!(\"hex #{:x}, octal {:o}\", color, (8 as u32));\n    println!(\"price [{:>8.2}] [{:.<4}]\", price, \"ab\");\n    let label = format!(\"{:0>4x}\", (255 as u8));\n    println!(\"{} {:.1}\", label, price);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  9,
+  9
+ ],
+ "errors": []
+}

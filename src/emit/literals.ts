@@ -114,6 +114,9 @@ function shorthandValue(cx: Ctx, p: ts.ShorthandPropertyAssignment, fieldType: t
   const name = snake(p.name.text);
   if (isNullable(fieldType) && !isNullable(valueType)) return `Some(${name})`;
   if (hasMarker(cx, fieldType, "__box") && !hasMarker(cx, valueType, "__box")) return `Box::new(${name})`;
+  if (isBorrowType(cx, fieldType) && !isBorrowType(cx, valueType) && !cx.borrowedVars.has(symbol)) {
+    return (hasMarker(cx, fieldType, "__mut") ? "&mut " : "&") + name; // a field that borrows: { x } → { x: &x }
+  }
   if (isTextType(cx, fieldType!) && !rustMark(cx, fieldType) && (rustMark(cx, valueType) === "str" || isBorrowType(cx, valueType))) {
     return name + ".to_string()";
   }

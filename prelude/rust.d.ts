@@ -26,6 +26,11 @@ declare function clone<T>(x: Ref<T>): T;
 /** Closure that takes ownership of what it uses */
 declare function move<F>(f: F): F;
 declare function drop<T>(x: T): void;
+/** `[Symbol.dispose]() { ... }` in a class → `impl Drop`: Rust runs it when the value goes away. */
+interface SymbolConstructor { readonly dispose: unique symbol }
+declare const Symbol: SymbolConstructor;
+/** What `using x = ...` needs. Every value is cleaned up at the end of its block, `using` or not. */
+interface Disposable { [Symbol.dispose](): void }
 type FnMut<F> = F;
 
 // ---------- Option / Result ----------
@@ -110,8 +115,13 @@ interface String {
   readonly length: usize; toUpperCase(): string; toLowerCase(): string; trim(): string; repeat(n: usize): string;
   split(sep: str): string[]; includes(s: str): boolean; startsWith(s: str): boolean; endsWith(s: str): boolean;
   replaceAll(a: str, b: str): string; chars(): char[]; isEmpty(): boolean; toString(): string;
+  /** `s.padStart(4, "0")` → `format!("{:0>4}", s)`. The width must be a number literal. */
+  padStart(width: usize, fill?: char): string; padEnd(width: usize, fill?: char): string;
+  /** For sort comparators: `(a, b) => a.name.localeCompare(b.name)` → `sort_by(|a, b| a.name.cmp(&b.name))`. */
+  localeCompare(other: str): i32;
 }
-interface Number { toString(): string; toFixed(n: usize): string }
+/** `n.toString(16)` → `format!("{:x}", n)` (2 → `{:b}`, 8 → `{:o}`). `n.toFixed(2)` → `format!("{:.2}", n)`. */
+interface Number { toString(radix?: 2 | 8 | 10 | 16): string; toFixed(n: usize): string }
 interface Boolean { toString(): string }
 declare const Math: {
   readonly PI: f64; readonly E: f64; floor(x: number): number; ceil(x: number): number; round(x: number): number;

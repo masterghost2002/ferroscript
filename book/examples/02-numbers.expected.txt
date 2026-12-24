@@ -3,3 +3,4 @@ exact share 3.5
 total 11.80
 big 1099511627776 root 4 max 10
 score 255
+hex ff, bits 00000101

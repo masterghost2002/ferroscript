@@ -5,7 +5,11 @@
  *   - a struct with the fields,
  *   - an `impl` block with a `new()` function (the constructor) and the methods,
  *   - an `impl Trait for Struct` block for each interface it implements,
- *   - and an `impl Display` if it has a toString(), so it prints with `{}`.
+ *   - an `impl Display` if it has a toString(), so it prints with `{}`,
+ *   - an `impl Add` (or Sub, Mul...) for an `add()` method used as `a + b` (types/operator-methods.ts),
+ *   - and an `impl Drop` if it has a `[Symbol.dispose]()`, so Rust runs it when the value goes away.
+ *     Rust drops values at the end of their block, newest first, which is what `using` does; so
+ *     `using x = ...` is a plain `let`.
  * An abstract class becomes a trait. Rust has no inheritance between structs, so
  * `extends` only works with an interface or abstract class.
  *
@@ -18,19 +22,20 @@
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
-import { decoratorsOf, isTupleStruct } from "../analysis/declarations.ts";
+import { decoratorsOf, isDisposeMethod, isTupleStruct } from "../analysis/declarations.ts";
 import { withScope } from "../compiler/context.ts";
 import { fail } from "../compiler/diagnostics.ts";
+import { operatorCall, type OperatorCall } from "../types/operator-methods.ts";
 import { isNumberType, rustMark, symbolOf, typeOf } from "../types/queries.ts";
-import { isAssignment, isStatic, nameText, skipParens } from "../util/ast.ts";
+import { isAssignment, isStatic, nameText, skipParens, walk } from "../util/ast.ts";
 import { constName, snake } from "../util/names.ts";
 import { rustString } from "../util/rust-text.ts";
 import { coerce } from "./coerce.ts";
 import { deriveAttribute } from "./derives.ts";
 import { emitExpr } from "./expressions.ts";
-import { emitFunction } from "./functions.ts";
+import { emitFunction, returnType } from "./functions.ts";
 import { lineMarker } from "./layout.ts";
-import { constType, fieldType, genericParams, rustType, typeFromValue } from "./rust-types.ts";
+import { constType, fieldType, genericParams, holdsBorrow, rustType, typeFromValue, withLifetime } from "./rust-types.ts";
 import { emitStatement } from "./statements.ts";
 import { emitStruct } from "./type-decls.ts";
 
@@ -81,7 +86,10 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
 
   const fields = classFields(n);
   const ctor = n.members.find(ts.isConstructorDeclaration);
-  const methods = n.members.filter((m): m is ts.MethodDeclaration | ts.GetAccessorDeclaration => ts.isMethodDeclaration(m) || ts.isGetAccessor(m));
+  const dispose = n.members.find(isDisposeMethod);
+  const methods = n.members.filter(
+    (m): m is ts.MethodDeclaration | ts.GetAccessorDeclaration => (ts.isMethodDeclaration(m) || ts.isGetAccessor(m)) && m !== dispose,
+  );
   if (n.members.some(ts.isSetAccessor)) fail(n, "Setters aren't supported. Use a normal method.");
 
   // `implements Greeter` → which methods belong in `impl Greeter for Person`
@@ -111,7 +119,40 @@ export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
       `${at}impl${generics} std::fmt::Display for ${name}${genericNames} {\n` +
       `fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result { f.write_str(&${name}::to_string(self)) }\n}\n\n`;
   }
+  for (const m of methods) out += emitOperatorImpl(cx, n, m);
+  if (dispose) {
+    out += `${lineMarker(cx, dispose)}impl${generics} Drop for ${name}${genericNames} {\n${emitFunction(cx, dispose, { self: true, pub: false, name: "drop" })}}\n\n`;
+  }
   return out;
+}
+
+/**
+ * `impl std::ops::Add<Rhs> for Name`, when the program writes `a + b` with this `add()` method.
+ * It hands over to the normal method, which stays callable as `a.add(b)`. A method named
+ * `add` that no operator uses (say, a cart's `add(item)`) stays only a method.
+ */
+function emitOperatorImpl(cx: Ctx, n: ts.ClassDeclaration, m: ts.MethodDeclaration | ts.GetAccessorDeclaration): string {
+  const call = ts.isMethodDeclaration(m) && findOperatorUse(cx, m);
+  if (!call) return "";
+  const name = nameText(n.name);
+  const method = nameText(m.name);
+  const rhs = rustType(cx, m.parameters[0].type, "param");
+  const output = returnType(cx, m);
+  return (
+    `${lineMarker(cx, m)}impl${genericParams(cx, n)} std::ops::${call.trait}<${rhs}> for ${name}${genericParams(cx, n, true)} {\n` +
+    `type Output = ${output};\n` +
+    `fn ${method}(self, rhs: ${rhs}) -> ${output} {\n${name}::${method}(&self, rhs)\n}\n}\n\n`
+  );
+}
+
+/** The first `a + b` (or `-`, `*`...) in the file that calls `method`. */
+function findOperatorUse(cx: Ctx, method: ts.MethodDeclaration): OperatorCall | undefined {
+  let found: OperatorCall | undefined;
+  walk(cx.file, (x) => {
+    const call = !found && ts.isBinaryExpression(x) ? operatorCall(cx.checker, x) : undefined;
+    if (call?.method === method) found = call;
+  });
+  return found;
 }
 
 /** The constructor as `pub fn new(...) -> Self`. */
@@ -128,7 +169,9 @@ function emitConstructor(cx: Ctx, n: ts.ClassDeclaration, ctor: ts.ConstructorDe
       } else {
         const symbol = symbolOf(cx, p.name);
         const mut = symbol && cx.mutated.has(symbol) ? "mut " : "";
-        params.push(`${mut}${name}: ${p.questionToken ? `Option<${rustType(cx, p.type)}>` : rustType(cx, p.type, "param")}`);
+        const type = p.questionToken ? `Option<${rustType(cx, p.type)}>` : rustType(cx, p.type, "param");
+        // A borrow the struct keeps must live as long as the struct: `value: &'a i32`.
+        params.push(`${mut}${name}: ${holdsBorrow(cx, n) ? withLifetime(type) : type}`);
       }
       if (p.initializer) body += `${lineMarker(cx, p)}let ${name} = ${name}.unwrap_or_else(|| ${coerce(cx, p.initializer, p.type && typeOf(cx, p.type))});\n`;
       if (ts.isParameterPropertyDeclaration(p, ctor!)) ready.add(nameText(p.name));

@@ -41,6 +41,7 @@ function main() {
   let score: u8 = 250;
   score += 5;
   console.log("score", score);
+  console.log(`hex ${score.toString(16)}, bits ${(5 as u8).toString(2).padStart(8, "0")}`);
 }
 ```
 
@@ -57,12 +58,13 @@ pub fn main() {
     println!("each gets {} left over {}", apples / people, apples % people);
     println!("exact share {}", (apples as f64) / (people as f64));
     let price = 2.5;
-    println!("total {}", format!("{:.2}", total(price, 4)));
+    println!("total {:.2}", total(price, 4));
     let big: u64 = 2_u64.pow(40);
     println!("big {} root {} max {}", big, 16.0_f64.sqrt(), apples.max(10));
     let mut score: u8 = 250;
     score += 5;
     println!("score {}", score);
+    println!("hex {:x}, bits {:0>8b}", score, (5 as u8));
 }
 ```
 
@@ -74,13 +76,15 @@ exact share 3.5
 total 11.80
 big 1099511627776 root 4 max 10
 score 255
+hex ff, bits 00000101
 ```
 
 What to notice:
 
 - `apples / people` is `3`, not `3.5`. Dividing two whole numbers gives a whole number.
 - `x as f64` converts. Rust never converts numbers for you, not even `u32` to `f64`.
-- `toFixed`, `**` and `Math` work. They become Rust's own versions.
+- `**` and `Math` work. They become Rust's own versions.
+- `toFixed(2)`, `toString(16)` (or 2, 8) and `padStart(8, "0")` / `padEnd` become a format like `{:0>8b}`. The width and digits must be written as numbers, and only whole number types print in base 2, 8 or 16.
 - A top-level `const` becomes a Rust `const`.
 - `score` is a `u8`, so it holds 0 to 255. One more and the program stops with `attempt to add with overflow` instead of quietly wrapping around.
 
@@ -93,6 +97,10 @@ function shout(word: str): string {
   return word.toUpperCase() + "!";
 }
 
+function longer(a: str, b: str): str {
+  return a.length >= b.length ? a : b;
+}
+
 function main() {
   let name: string = "Asha";
   name += " Rao";
@@ -100,6 +108,7 @@ function main() {
 
   const city = "Pune";
   console.log(city.length, "héllo".length, city.repeat(2), city.startsWith("Pu"));
+  console.log(longer(city, "Mumbai"));
   // ... split, trim, replaceAll, includes: see the full file
 }
 ```
@@ -109,18 +118,24 @@ pub fn shout(word: &str) -> String {
     format!("{}!", word.to_uppercase())
 }
 
+pub fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.chars().count() >= b.chars().count() { a } else { b }
+}
+
 pub fn main() {
     let mut name: String = "Asha".to_string();
     name.push_str(" Rao");
     println!("{} {}", shout(&name), initials("Asha", "Rao"));
     let city = "Pune".to_string();
     println!("{} {} {} {}", city.chars().count(), "héllo".to_string().chars().count(), city.repeat(2), city.starts_with("Pu"));
+    println!("{}", longer(&city, "Mumbai"));
     // ...
 }
 ```
 
 - `string` becomes `String`: text you own and can change. `+=` becomes `push_str`.
 - `str` becomes `&str`: borrowed text you can only read. Use it for parameters. Callers can pass a literal or a `string`, and the `&` is added for you.
+- A function can return `str` when the result is one of its `str` parameters, like `longer`. Rust needs to know how long the result stays valid, so it gets `'a`, a *lifetime*: "as long as `a` and `b` are both alive". With a single `str` parameter, Rust works that out without `'a`.
 - `.length` counts characters, so `"héllo".length` is `5`. In JavaScript it counts UTF-16 units.
 - A single character has the type `char`. `word.chars()` gives a `char[]`.
 
@@ -183,22 +198,23 @@ error: Element implicitly has an 'any' type because expression of type '0' can't
 
 Rust text can't be indexed, because one character can take several bytes. Use `word.chars()[0]`.
 
-**Returning `str`** ([`errors/02-return-str.ts`](examples/errors/02-return-str.ts)):
+**Returning `str` made inside the function** ([`errors/02-return-str.ts`](examples/errors/02-return-str.ts)):
 
 ```ts
-function longer(a: str, b: str): str {
-  return a.length > b.length ? a : b;
+function greeting(name: str): str {
+  const text = "hi " + name;
+  return text;
 }
 ```
 
 ```
-error: missing lifetime specifier (expected named lifetime parameter)
-  errors/02-return-str.ts:1
-    1 | function longer(a: str, b: str): str {
-  fix: Rust can't tell which input this borrow comes from. Return an owned value with clone(), or write this function in rust`...`.
+error: cannot return reference to local variable `text` (returns a reference to data owned by the current function)
+  errors/02-return-str.ts:3
+    3 | return text;
+  fix: this value is made inside the function and goes away when it returns, so it can't be lent out. Return string (or T) instead of str (or Ref<T>).
 ```
 
-A `str` is borrowed from somewhere, and Rust needs to know where. Return `string` instead: `function longer(a: str, b: str): string`. Ferroscript makes the copy for you.
+A `str` is borrowed from somewhere. `text` belongs to `greeting` and is freed when it returns, so nothing can borrow it after that. Return `string` instead: `function greeting(name: str): string`.
 
 ## Try it
 

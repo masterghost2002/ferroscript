@@ -110,6 +110,128 @@ Ownership is also how Rust frees memory without a garbage collector. There is al
 
 When the rules get in the way, `clone()` is the simple way out. It costs a copy, which for most programs is fine.
 
+## A struct that borrows
+
+A field can borrow too: `Ref<T>`, or `str` for text. Then the struct must not outlive what it borrows, and Rust wants that written down as a *lifetime*, `'a`. Ferroscript writes it for you.
+
+[`examples/03-borrowing-struct.ts`](examples/03-borrowing-struct.ts):
+
+```ts
+interface Highlight {
+  text: str;
+  score: Ref<i32>;
+}
+
+function best(a: Ref<Highlight>, b: Ref<Highlight>): Ref<Highlight> {
+  return a.score >= b.score ? a : b;
+}
+
+function main() {
+  const title = "Rust for TypeScript developers";
+  const votes: i32 = 42;
+  const fewer: i32 = 7;
+  const first: Highlight = { text: title, score: votes };
+  const second: Highlight = { text: "Ferroscript", score: fewer };
+  const top = best(first, second);
+  console.log(top.text, top.score, first);
+}
+```
+
+```rust
+pub struct Highlight<'a> {
+    pub text: &'a str,
+    pub score: &'a i32,
+}
+
+pub fn best<'a>(a: &'a Highlight<'a>, b: &'a Highlight<'a>) -> &'a Highlight<'a> {
+    if *a.score >= *b.score { a } else { b }
+}
+
+pub fn main() {
+    let title = "Rust for TypeScript developers".to_string();
+    let votes: i32 = 42;
+    let fewer: i32 = 7;
+    let first: Highlight<'_> = Highlight { text: &title, score: &votes };
+    let second: Highlight<'_> = Highlight { text: "Ferroscript", score: &fewer };
+    let top = best(&first, &second);
+    println!("{} {} {:?}", top.text, *top.score, first);
+}
+```
+
+Output:
+
+```
+Rust for TypeScript developers 42 Highlight { text: "Rust for TypeScript developers", score: 42 }
+```
+
+What to notice:
+
+- `Highlight<'a>` reads "a Highlight that may live only as long as `'a`". `first` borrows `title` and `votes`, so it can't outlive them.
+- `best` returns one of two borrows, so it gets `'a` like `longer` in chapter 2. `Highlight<'_>` in `main` means "Rust, work the lifetime out yourself".
+- `score: votes` became `score: &votes`: the field borrows, so Ferroscript adds the `&`.
+
+## Cleanup when a value goes away
+
+Since Rust knows the line where each value is no longer needed, it can run code there: close a file, release a lock, print a message. You write that code in TypeScript's cleanup method, `[Symbol.dispose]()`. It becomes Rust's `Drop`.
+
+[`examples/03-cleanup.ts`](examples/03-cleanup.ts):
+
+```ts
+class Connection {
+  constructor(public name: string) {}
+
+  [Symbol.dispose]() {
+    console.log("closing", this.name);
+  }
+}
+
+function main() {
+  using db = new Connection("db");
+  {
+    using cache = new Connection("cache");
+    console.log("using", cache.name);
+  }
+  const log = new Connection("log");
+  drop(log);
+  console.log("end of main", db.name);
+}
+```
+
+```rust
+impl Drop for Connection {
+    fn drop(&mut self) {
+        println!("closing {}", self.name);
+    }
+}
+
+pub fn main() {
+    let db = Connection::new("db".to_string());
+    {
+        let cache = Connection::new("cache".to_string());
+        println!("using {}", cache.name);
+    }
+    let log = Connection::new("log".to_string());
+    drop(log);
+    println!("end of main {}", db.name);
+}
+```
+
+Output:
+
+```
+using cache
+closing cache
+closing log
+end of main db
+closing db
+```
+
+What to notice:
+
+- `cache` is closed at the `}` of its block, and `db` at the end of `main`. When several values end together, the newest goes first, just like `using` in TypeScript.
+- `log` has no `using`, and it is still cleaned up. In Rust every value is, so `using` is only a note for the reader. In TypeScript, a `const` would never be disposed.
+- `drop(log)` ends a value early. After it, `log` can't be used, as if you had given it away.
+
 ## Common mistakes
 
 **Using a value after giving it away** ([`errors/03-moved-value.ts`](examples/errors/03-moved-value.ts)):

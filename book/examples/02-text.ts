@@ -8,6 +8,10 @@ function initials(first: str, last: str): string {
   return `${a}.${b}.`;
 }
 
+function longer(a: str, b: str): str {
+  return a.length >= b.length ? a : b;
+}
+
 function main() {
   let name: string = "Asha";
   name += " Rao";
@@ -15,6 +19,7 @@ function main() {
 
   const city = "Pune";
   console.log(city.length, "héllo".length, city.repeat(2), city.startsWith("Pu"));
+  console.log(longer(city, "Mumbai"));
 
   const line = "  red, green ,blue ";
   const parts = line.trim().split(",");

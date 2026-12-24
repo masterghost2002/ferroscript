@@ -19,4 +19,5 @@ function main() {
   let score: u8 = 250;
   score += 5;
   console.log("score", score);
+  console.log(`hex ${score.toString(16)}, bits ${(5 as u8).toString(2).padStart(8, "0")}`);
 }

@@ -89,4 +89,4 @@ Start with [learn/README.md](learn/README.md) for a guided tour of the compiler.
 
 ## Status
 
-Ferroscript is young. It handles one file at a time, with no crates, async, macros or named lifetimes yet (raw `rust` blocks cover the gaps). The [conformance scoreboard](conformance/) shows how much of Rust by Example it can express today.
+Ferroscript is young. It handles one file at a time, with no crates, async or macros yet, and writes a single lifetime `'a` where borrows need one (raw `rust` blocks cover the gaps). The [conformance scoreboard](conformance/) shows how much of Rust by Example it can express today.

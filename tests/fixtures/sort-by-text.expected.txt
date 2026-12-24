@@ -1,0 +1,3 @@
+["book", "cup", "pen"]
+["pen", "cup", "book"]
+["apple", "fig", "pear"]

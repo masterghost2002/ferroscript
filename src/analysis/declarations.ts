@@ -163,6 +163,17 @@ export function decoratorsOf(node: ts.Node): { decorator: ts.Decorator; name: st
 }
 
 /** A class marked `@Tuple`: a Rust tuple struct, whose fields have positions instead of names. */
+/**
+ * `[Symbol.dispose]() { ... }`: TypeScript's cleanup method (the one `using` calls). It becomes
+ * `impl Drop`, which Rust runs whenever the value goes away. The name is a computed property
+ * name (`ts.ComputedPropertyName`) whose expression is `Symbol.dispose`.
+ */
+export function isDisposeMethod(node: ts.Node): node is ts.MethodDeclaration {
+  if (!ts.isMethodDeclaration(node) || !ts.isComputedPropertyName(node.name)) return false;
+  const e = node.name.expression;
+  return ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression) && e.expression.text === "Symbol" && e.name.text === "dispose";
+}
+
 export function isTupleStruct(node: ts.Node): boolean {
   return decoratorsOf(node).some((d) => d.name === "Tuple");
 }

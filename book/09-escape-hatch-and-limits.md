@@ -45,8 +45,8 @@ fn first_word(text: &str) -> &str {
     text.split(' ').next().unwrap_or("")
 }
 
-fn sort_by_name(items: &mut Vec<Item>) {
-    items.sort_by(|a, b| a.name.cmp(&b.name));
+fn keep_cheap(items: &mut Vec<Item>) {
+    items.retain(|i| i.price < 5.0);
 }
 `;
 
@@ -62,7 +62,7 @@ function main() {
   console.log(p, q);
 
   const items: Item[] = [{ name: "pen", price: 2 }, { name: "book", price: 12 }, { name: "cup", price: 4 }];
-  rust`sort_by_name(${mut(items)})`;
+  rust`keep_cheap(${mut(items)})`;
   console.log(items.map(i => clone(i.name)));
 }
 ```
@@ -78,8 +78,8 @@ fn first_word(text: &str) -> &str {
     text.split(' ').next().unwrap_or("")
 }
 
-fn sort_by_name(items: &mut Vec<Item>) {
-    items.sort_by(|a, b| a.name.cmp(&b.name));
+fn keep_cheap(items: &mut Vec<Item>) {
+    items.retain(|i| i.price < 5.0);
 }
 
 pub fn main() {
@@ -92,7 +92,7 @@ pub fn main() {
     let q = p;
     println!("{:?} {:?}", p, q);
     let mut items: Vec<Item> = vec![Item { name: "pen".to_string(), price: 2.0 }, Item { name: "book".to_string(), price: 12.0 }, Item { name: "cup".to_string(), price: 4.0 }];
-    sort_by_name(&mut items);
+    keep_cheap(&mut items);
     println!("{:?}", items.iter().map(|i| i.name.clone()).collect::<Vec<_>>());
 }
 ```
@@ -103,10 +103,10 @@ Output:
 hello 343
 Rust can print too:     7|
 Point { x: 1, y: 2 } Point { x: 1, y: 2 }
-["book", "cup", "pen"]
+["pen", "cup"]
 ```
 
-`first_word` returns a borrowed `&str`, which needs a lifetime that Ferroscript can't write for you (chapter 2). In raw Rust, Rust works it out. `sort_by_name` sorts by a text field, which `sort((a, b) => ...)` can't do yet (chapter 7).
+`first_word` returns a piece of the text it was given. Ferroscript's `split` makes new `string`s, so only raw Rust can hand back a slice of the original. `keep_cheap` uses Rust's `retain`, which removes items in place and has no Ferroscript method.
 
 Without `@derive Copy`, `const q = p` would move `p` ([`errors/09-no-copy.ts`](examples/errors/09-no-copy.ts)):
 
@@ -121,14 +121,15 @@ error: borrow of moved value: `p` (value borrowed here after move)
 
 ## Why Rust needs this
 
-Ferroscript writes Rust you could have written, but Rust has ideas with no TypeScript shape, such as named lifetimes, macros and `unsafe`. Rather than invent TypeScript for each one, Ferroscript lets you drop down to Rust for the few lines that need it, and keeps the rest of your program in TypeScript.
+Ferroscript writes Rust you could have written, but Rust has ideas with no TypeScript shape, such as macros, `unsafe` and borrows with different lifetimes. Rather than invent TypeScript for each one, Ferroscript lets you drop down to Rust for the few lines that need it, and keeps the rest of your program in TypeScript.
 
 ## Not supported yet
 
 - Several files, `import`, and crates from crates.io
 - `async` / `await`
-- Named lifetimes, macros and `unsafe`, except inside `` rust`...` ``
-- Operators on your own types, like `a + b` for two `Point`s, and associated types in traits
+- Macros and `unsafe`, except inside `` rust`...` ``
+- More than one lifetime. Ferroscript ties every borrow in a function's result, or in a struct, to one lifetime `'a` (chapters 2 and 3)
+- Associated types in traits
 
 Here is what you see when you hit a limit, and what to do instead:
 

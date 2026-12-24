@@ -1,0 +1,28 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct Highlight<'a> {\n    pub text: &'a str,\n    pub score: &'a i32,\n}\n\npub fn best<'a>(a: &'a Highlight<'a>, b: &'a Highlight<'a>) -> &'a Highlight<'a> {\n    if *a.score >= *b.score { a } else { b }\n}\n\npub fn main() {\n    let title = \"Rust for TypeScript developers\".to_string();\n    let votes: i32 = 42;\n    let fewer: i32 = 7;\n    let first: Highlight<'_> = Highlight { text: &title, score: &votes };\n    let second: Highlight<'_> = Highlight { text: \"Ferroscript\", score: &fewer };\n    let top = best(&first, &second);\n    println!(\"{} {} {:?}\", top.text, *top.score, first);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  3,
+  3,
+  3,
+  6,
+  7,
+  7,
+  7,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  17,
+  17
+ ],
+ "errors": []
+}

@@ -1,4 +1,5 @@
 // A type `Borrowed` which houses a reference to an `i32`.
+@Tuple
 class Borrowed {
   constructor(public value: Ref<i32>) {}
 }

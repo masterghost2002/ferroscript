@@ -8,8 +8,8 @@ fn first_word(text: &str) -> &str {
     text.split(' ').next().unwrap_or("")
 }
 
-fn sort_by_name(items: &mut Vec<Item>) {
-    items.sort_by(|a, b| a.name.cmp(&b.name));
+fn keep_cheap(items: &mut Vec<Item>) {
+    items.retain(|i| i.price < 5.0);
 }
 `;
 
@@ -25,6 +25,6 @@ function main() {
   console.log(p, q);
 
   const items: Item[] = [{ name: "pen", price: 2 }, { name: "book", price: 12 }, { name: "cup", price: 4 }];
-  rust`sort_by_name(${mut(items)})`;
+  rust`keep_cheap(${mut(items)})`;
   console.log(items.map(i => clone(i.name)));
 }

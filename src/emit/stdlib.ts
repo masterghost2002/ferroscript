@@ -147,19 +147,34 @@ function arrayMethod(
   return undefined;
 }
 
-/** `xs.sort()`; with a comparator, only the `(a, b) => a.x - b.x` shape is understood. */
+/**
+ * `xs.sort()`. A comparator must compare one field of `a` with the same of `b`:
+ *   (a, b) => a.price - b.price                → sort_by(|a, b| a.price.partial_cmp(&b.price).unwrap())
+ *   (a, b) => a.name.localeCompare(b.name)     → sort_by(|a, b| a.name.cmp(&b.name))
+ */
 function sortCall(cx: Ctx, obj: ts.Expression, target: string, itemType: ts.Type, f: ts.Expression | undefined): string {
   if (!f) {
     // floats have no total order in Rust (NaN), so they need total_cmp
     return FLOAT_TYPES.has(elementKind(cx, obj)) && isNumberType(cx, itemType) ? `${target}.sort_by(|a, b| a.total_cmp(b))` : `${target}.sort()`;
   }
-  const body = ts.isArrowFunction(f) && !ts.isBlock(f.body) ? skipParens(f.body) : undefined;
-  if (!ts.isArrowFunction(f) || !body || !ts.isBinaryExpression(body) || body.operatorToken.kind !== ts.SyntaxKind.MinusToken) {
-    fail(f, "Write the sort like (a, b) => a.age - b.age");
-  }
+  const pair = ts.isArrowFunction(f) && !ts.isBlock(f.body) ? comparedPair(skipParens(f.body)) : null;
+  if (!pair || !ts.isArrowFunction(f)) fail(f, "Write the sort like (a, b) => a.age - b.age, or (a, b) => a.name.localeCompare(b.name) for text.");
   for (const p of f.parameters) addBorrowed(cx, p.name);
   const params = f.parameters.map((p) => snake((p.name as ts.Identifier).text)).join(", ");
-  return `${target}.sort_by(|${params}| ${receiver(cx, body.left)}.partial_cmp(${borrowedArg(cx, body.right)}).unwrap())`;
+  // Text has a total order (cmp); numbers may be NaN, so they only have partial_cmp.
+  const order = pair.isText ? "cmp" : "partial_cmp";
+  return `${target}.sort_by(|${params}| ${receiver(cx, pair.left)}.${order}(${borrowedArg(cx, pair.right)})${pair.isText ? "" : ".unwrap()"})`;
+}
+
+/** The two sides of `a.x - b.x` or `a.x.localeCompare(b.x)`. */
+function comparedPair(body: ts.Expression): { left: ts.Expression; right: ts.Expression; isText: boolean } | null {
+  if (ts.isBinaryExpression(body) && body.operatorToken.kind === ts.SyntaxKind.MinusToken) {
+    return { left: body.left, right: body.right, isText: false };
+  }
+  if (ts.isCallExpression(body) && ts.isPropertyAccessExpression(body.expression) && body.expression.name.text === "localeCompare") {
+    return { left: body.expression.expression, right: body.arguments[0], isText: true };
+  }
+  return null;
 }
 
 /** Map (HashMap) and Set (HashSet). Lookups take a borrowed key. */

@@ -43,12 +43,9 @@
   "id": "primitives/literals",
   "chapter": "primitives",
   "source": "src/primitives/literals.md",
-  "status": "ts-error",
-  "reason": "port.ts:17:71: Expected 0 arguments, but got 1.",
-  "feature": "format-radix",
-  "also": [
-   "format-width"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "primitives/tuples",
@@ -78,12 +75,9 @@
   "id": "custom_types/c_like",
   "chapter": "custom_types",
   "source": "src/custom_types/enum/c_like.md",
-  "status": "ts-error",
-  "reason": "port.ts:20:57: Expected 0 arguments, but got 1.",
-  "feature": "format-radix",
-  "also": [
-   "format-width"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "custom_types/linked_list",
@@ -324,20 +318,17 @@
   "id": "generics/phantom_units",
   "chapter": "generics",
   "source": "src/generics/phantom/testcase_units.md#2",
-  "status": "ts-error",
-  "reason": "port.ts:24:19: Operator '+' cannot be applied to types 'Length<Inch>' and 'Length<Inch>'.",
-  "feature": "operator-overloading",
-  "also": [
-   "phantom-type"
-  ]
+  "status": "rustc-error",
+  "reason": "port.ts:8: type parameter `Unit` is never used",
+  "feature": "phantom-type"
  },
  {
   "id": "scope/raii_drop",
   "chapter": "scope",
   "source": "src/scope/raii.md#2",
-  "status": "ts-error",
-  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
-  "feature": "drop-trait"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "scope/move_mut",
@@ -367,20 +358,17 @@
   "id": "scope/lifetime_fn",
   "chapter": "scope",
   "source": "src/scope/lifetime/fn.md",
-  "status": "rustc-error",
-  "reason": "port.ts:17: missing lifetime specifier",
-  "feature": "lifetimes"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "scope/lifetime_struct",
   "chapter": "scope",
   "source": "src/scope/lifetime/struct.md",
-  "status": "rustc-error",
-  "reason": "port.ts:3: missing lifetime specifier",
-  "feature": "lifetimes",
-  "also": [
-   "tuple-variant"
-  ]
+  "status": "wrong-output",
+  "reason": "line 3: got \"x is borrowed in Ref { value: 18 }\", want \"x is borrowed in Ref(18)\"",
+  "feature": "tuple-variant"
  },
  {
   "id": "trait/trait",
@@ -410,17 +398,17 @@
   "id": "trait/ops",
   "chapter": "trait",
   "source": "src/trait/ops.md",
-  "status": "ts-error",
-  "reason": "port.ts:22:30: Operator '+' cannot be applied to types 'Foo' and 'Bar'.",
-  "feature": "operator-overloading"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "trait/drop",
   "chapter": "trait",
   "source": "src/trait/drop.md#1",
-  "status": "ts-error",
-  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
-  "feature": "drop-trait"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "trait/iter",

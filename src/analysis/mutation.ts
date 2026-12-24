@@ -14,6 +14,7 @@
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
+import { isDisposeMethod } from "./declarations.ts";
 import { MUTATING_METHODS } from "../types/prelude.ts";
 import { declarationOf, hasMarker, isPlainValue, isUserDeclaration, symbolOf, typeOf } from "../types/queries.ts";
 import { enclosingFunction, isAssignment, isIncrementOrDecrement, isStatic, nameText, rootOf, walk } from "../util/ast.ts";
@@ -23,6 +24,7 @@ export function analyzeMutation(cx: Ctx): void {
   const instanceMethods: (ts.MethodDeclaration | ts.MethodSignature)[] = [];
   walk(cx.file, (n) => {
     if ((ts.isMethodDeclaration(n) || ts.isMethodSignature(n)) && !isStatic(n)) instanceMethods.push(n);
+    if (isDisposeMethod(n)) cx.mutatingMethods.add(n); // Rust's Drop::drop always takes &mut self
   });
 
   const size = () => cx.mutated.size + cx.mutatingMethods.size;

@@ -1,0 +1,4 @@
+bits 00000101
+hex #ff8800, octal 10
+price [    3.14] [ab..]
+00ff 3.1
