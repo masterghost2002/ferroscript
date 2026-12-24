@@ -1,0 +1,1 @@
+{ "extends": "../../../prelude/tsconfig.json", "include": ["*.ts"] }
