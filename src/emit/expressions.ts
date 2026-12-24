@@ -23,7 +23,7 @@ import {
   declarationOf, isArrayType, isBorrowType, isNullable, isNumberType, isPlainValue, isTextType,
   isTupleType, isUserDeclaration, literalEnumOf, rustMark, structDeclOf, symbolOf, typeOf, variantOf,
 } from "../types/queries.ts";
-import { isAssignment, nameText, skipParens } from "../util/ast.ts";
+import { isAssignment, nameText, skipParens, syntaxKindName } from "../util/ast.ts";
 import { constName, pascal, snake } from "../util/names.ts";
 import { rustChar, rustString } from "../util/rust-text.ts";
 import { emitCall } from "./calls.ts";
@@ -85,7 +85,7 @@ export function emitExpr(cx: Ctx, e: ts.Expression, want?: string | null, slot?:
     case K.ElementAccessExpression:
       return placeExpr(cx, e, want);
   }
-  fail(e, `This isn't supported yet: ${K[e.kind]}. You can write it in Rust with rust\`...\`.`);
+  fail(e, `This isn't supported yet: ${syntaxKindName(e.kind)}. You can write it in Rust with rust\`...\`.`);
 }
 
 /** A string literal is a `"..."` String, a `&str`, a `'c'` char, or an enum variant. */

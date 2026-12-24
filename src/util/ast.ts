@@ -95,6 +95,20 @@ export function isStatic(node: ts.Declaration): boolean {
   return !!(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Static);
 }
 
+/**
+ * The name of a SyntaxKind for messages: `DebuggerStatement`.
+ * `ts.SyntaxKind[kind]` isn't enough: several names share a number (`FirstStatement`,
+ * `LastStatement` mark ranges), and the reverse lookup returns the last one. Enum names are
+ * stored in declaration order, so the first name we meet for a number is the real one.
+ */
+const KIND_NAMES = new Map<number, string>();
+for (const [name, value] of Object.entries(ts.SyntaxKind)) {
+  if (typeof value === "number" && !KIND_NAMES.has(value)) KIND_NAMES.set(value, name);
+}
+export function syntaxKindName(kind: ts.SyntaxKind): string {
+  return KIND_NAMES.get(kind) ?? String(kind);
+}
+
 /** True for `null` and for the identifier `undefined`. */
 export function isNullLiteral(node: ts.Expression): boolean {
   return node.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(node) && node.text === "undefined");

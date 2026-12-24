@@ -1,0 +1,26 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct Pair {\n    pub first: Box<i32>,\n    pub second: Box<i32>,\n}\n\nimpl Pair {\n    pub fn new(first: Box<i32>, second: Box<i32>) -> Self {\n        Self { first, second }\n    }\n}\n\npub fn main() {\n    let pair = Pair::new(Box::new(1), Box::new(2));\n    let three: Box<i32> = Box::new(3);\n    println!(\"{} {} {}\", pair.first, pair.second, three);\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  2,
+  3,
+  3,
+  3,
+  3,
+  3,
+  6,
+  7,
+  8,
+  9,
+  9,
+  9
+ ],
+ "errors": []
+}

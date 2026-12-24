@@ -141,7 +141,7 @@ async function main(args: string[]): Promise<number> {
   }
 
   if (write) {
-    fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+    fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + "\n");
     console.log(`\nSaved ${path.relative(process.cwd(), MANIFEST)}`);
   }
   return 0;

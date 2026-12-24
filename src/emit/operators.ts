@@ -17,7 +17,7 @@ import { fail } from "../compiler/diagnostics.ts";
 import { FLOAT_TYPES } from "../types/prelude.ts";
 import { ARITHMETIC_OPERATORS, BIT_OPERATORS, numberKind, numberLiteral, sharedNumberKind } from "../types/number-kinds.ts";
 import {
-  isBoolType, isBorrowType, isPlainValue, isTextType, literalEnumOf, nonNull, rustMark, typeOf, variantOf,
+  isBoolType, isBorrowType, isNullable, isPlainValue, isTextType, literalEnumOf, nonNull, rustMark, typeOf, variantOf,
 } from "../types/queries.ts";
 import { isAssignment, isNullLiteral, skipParens } from "../util/ast.ts";
 import { pascal } from "../util/names.ts";
@@ -81,11 +81,17 @@ function logical(cx: Ctx, e: ts.BinaryExpression, left: ts.Expression, right: ts
   return `${side(left)} ${opText} ${side(right)}`;
 }
 
-/** `x ?? fallback` → `x.unwrap_or(fallback)`; `unwrap_or_else(|| ...)` when the fallback does work. */
+/**
+ * `x ?? fallback` → `x.unwrap_or(fallback)`; `unwrap_or_else(|| ...)` when the fallback does work.
+ * The fallback fits x's *declared* type: after `let x: Option<i32> = null`, TS narrows x to
+ * `null`, but the Rust variable is still an `Option<i32>`.
+ */
 function nullishDefault(cx: Ctx, left: ts.Expression, right: ts.Expression, want: string | null | undefined): string {
-  const fallback = coerce(cx, right, nonNull(cx, typeOf(cx, left)));
+  const valueType = nonNull(cx, declaredType(cx, left));
+  const fallback = coerce(cx, right, valueType);
   if (ts.isNumericLiteral(right)) {
-    return `${receiver(cx, left)}.unwrap_or(${numberLiteral(right.text, numberKind(cx, left) || want || "f64")})`;
+    const kind = rustMark(cx, valueType) || numberKind(cx, left) || want || "f64";
+    return `${receiver(cx, left)}.unwrap_or(${numberLiteral(right.text, kind)})`;
   }
   if (right.kind === K.TrueKeyword || right.kind === K.FalseKeyword) return `${receiver(cx, left)}.unwrap_or(${fallback})`;
   return `${receiver(cx, left)}.unwrap_or_else(|| ${fallback})`;
@@ -191,7 +197,8 @@ export function tagTest(cx: Ctx, left: ts.Expression, right: ts.Expression): Tag
 /** A condition (`if`, `while`, `!`, `&&`): Rust only accepts true/false, never "truthy" values. */
 export function emitCondition(cx: Ctx, e: ts.Expression): string {
   const x = skipParens(e);
-  if (!isBoolType(cx, typeOf(cx, x))) {
+  const t = typeOf(cx, x);
+  if (!isBoolType(cx, t) || isNullable(t)) { // `boolean | null` is an Option<bool> in Rust, not a bool
     fail(x, `Rust conditions must be true/false. Write the check out, like ${x.getText(cx.file)} ${isOptional(cx, x) ? "!== null" : "!== 0"}.`);
   }
   return emitExpr(cx, x);

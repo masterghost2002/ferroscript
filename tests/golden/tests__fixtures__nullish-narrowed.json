@@ -1,0 +1,15 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn main() {\n    let first: Option<i32> = None;\n    println!(\"{}\", first.unwrap_or(5));\n    let name: Option<String> = None;\n    println!(\"{}\", name.unwrap_or_else(|| \"anonymous\".to_string()));\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  3,
+  4,
+  5,
+  6,
+  6,
+  6
+ ],
+ "errors": []
+}

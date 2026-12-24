@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 7,
+   "msg": "Rust conditions must be true/false. Write the check out, like x ?? null !== null."
+  }
+ ]
+}
