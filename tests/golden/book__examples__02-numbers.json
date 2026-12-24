@@ -1,5 +1,5 @@
 {
- "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub const TAX_RATE: f64 = 0.18;\n\npub fn total(price: f64, qty: u32) -> f64 {\n    price * (qty as f64) * (1.0 + TAX_RATE)\n}\n\npub fn main() {\n    let apples: i32 = 7;\n    let people: i32 = 2;\n    println!(\"each gets {} left over {}\", apples / people, apples % people);\n    println!(\"exact share {}\", (apples as f64) / (people as f64));\n    let price = 2.5;\n    println!(\"total {}\", format!(\"{:.2}\", total(price, 4)));\n    let big: u64 = 2_u64.pow(40);\n    println!(\"big {} root {} max {}\", big, 16.0_f64.sqrt(), apples.max(10));\n    let mut score: u8 = 250;\n    score += 5;\n    println!(\"score {}\", score);\n}\n",
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub const TAX_RATE: f64 = 0.18;\n\npub fn total(price: f64, qty: u32) -> f64 {\n    price * (qty as f64) * (1.0 + TAX_RATE)\n}\n\npub fn main() {\n    let apples: i32 = 7;\n    let people: i32 = 2;\n    println!(\"each gets {} left over {}\", apples / people, apples % people);\n    println!(\"exact share {}\", (apples as f64) / (people as f64));\n    let price = 2.5;\n    println!(\"total {:.2}\", total(price, 4));\n    let big: u64 = 2_u64.pow(40);\n    println!(\"big {} root {} max {}\", big, 16.0_f64.sqrt(), apples.max(10));\n    let mut score: u8 = 250;\n    score += 5;\n    println!(\"score {}\", score);\n    println!(\"hex {:x}, bits {:0>8b}\", score, (5 as u8));\n}\n",
  "map": [
   0,
   0,
@@ -21,8 +21,9 @@
   19,
   20,
   21,
-  21,
-  21
+  22,
+  22,
+  22
  ],
  "errors": []
 }

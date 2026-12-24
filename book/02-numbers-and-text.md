@@ -41,6 +41,7 @@ function main() {
   let score: u8 = 250;
   score += 5;
   console.log("score", score);
+  console.log(`hex ${score.toString(16)}, bits ${(5 as u8).toString(2).padStart(8, "0")}`);
 }
 ```
 
@@ -57,12 +58,13 @@ pub fn main() {
     println!("each gets {} left over {}", apples / people, apples % people);
     println!("exact share {}", (apples as f64) / (people as f64));
     let price = 2.5;
-    println!("total {}", format!("{:.2}", total(price, 4)));
+    println!("total {:.2}", total(price, 4));
     let big: u64 = 2_u64.pow(40);
     println!("big {} root {} max {}", big, 16.0_f64.sqrt(), apples.max(10));
     let mut score: u8 = 250;
     score += 5;
     println!("score {}", score);
+    println!("hex {:x}, bits {:0>8b}", score, (5 as u8));
 }
 ```
 
@@ -74,13 +76,15 @@ exact share 3.5
 total 11.80
 big 1099511627776 root 4 max 10
 score 255
+hex ff, bits 00000101
 ```
 
 What to notice:
 
 - `apples / people` is `3`, not `3.5`. Dividing two whole numbers gives a whole number.
 - `x as f64` converts. Rust never converts numbers for you, not even `u32` to `f64`.
-- `toFixed`, `**` and `Math` work. They become Rust's own versions.
+- `**` and `Math` work. They become Rust's own versions.
+- `toFixed(2)`, `toString(16)` (or 2, 8) and `padStart(8, "0")` / `padEnd` become a format like `{:0>8b}`. The width and digits must be written as numbers, and only whole number types print in base 2, 8 or 16.
 - A top-level `const` becomes a Rust `const`.
 - `score` is a `u8`, so it holds 0 to 255. One more and the program stops with `attempt to add with overflow` instead of quietly wrapping around.
 

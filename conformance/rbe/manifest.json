@@ -43,12 +43,9 @@
   "id": "primitives/literals",
   "chapter": "primitives",
   "source": "src/primitives/literals.md",
-  "status": "ts-error",
-  "reason": "port.ts:17:71: Expected 0 arguments, but got 1.",
-  "feature": "format-radix",
-  "also": [
-   "format-width"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "primitives/tuples",
@@ -78,12 +75,9 @@
   "id": "custom_types/c_like",
   "chapter": "custom_types",
   "source": "src/custom_types/enum/c_like.md",
-  "status": "ts-error",
-  "reason": "port.ts:20:57: Expected 0 arguments, but got 1.",
-  "feature": "format-radix",
-  "also": [
-   "format-width"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "custom_types/linked_list",

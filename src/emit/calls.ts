@@ -25,15 +25,15 @@ import { nameText, skipParens } from "../util/ast.ts";
 import { snake } from "../util/names.ts";
 import { coerce, optionReceiver, ownedText, parenthesize, receiver, valueFor } from "./coerce.ts";
 import { emitArrow, emitExpr, emitPattern, emitRaw } from "./expressions.ts";
-import { debugCall, emitDebug, formatArgs } from "./format.ts";
+import { emitFormatted, formatArgs, formattedValue } from "./format.ts";
 import { emitPower } from "./operators.ts";
 import { rustType } from "./rust-types.ts";
 import { emitStdMethod } from "./stdlib.ts";
 import { isBorrowed, isOptional } from "./value-state.ts";
 
 export function emitCall(cx: Ctx, e: ts.CallExpression, want?: string | null): string {
-  const debug = debugCall(cx, e); // debug(x) and JSON.stringify(x)
-  if (debug) return emitDebug(cx, debug);
+  const formatted = formattedValue(cx, e); // debug(x), JSON.stringify(x), n.toFixed(2), n.toString(16)...
+  if (formatted) return emitFormatted(cx, formatted);
   const callee = skipParens(e.expression);
   if (ts.isIdentifier(callee) && !isUserDeclaration(cx, declarationOf(cx, callee))) {
     const builtin = preludeFunction(cx, e, callee.text);

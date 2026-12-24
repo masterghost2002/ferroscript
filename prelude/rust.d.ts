@@ -110,8 +110,11 @@ interface String {
   readonly length: usize; toUpperCase(): string; toLowerCase(): string; trim(): string; repeat(n: usize): string;
   split(sep: str): string[]; includes(s: str): boolean; startsWith(s: str): boolean; endsWith(s: str): boolean;
   replaceAll(a: str, b: str): string; chars(): char[]; isEmpty(): boolean; toString(): string;
+  /** `s.padStart(4, "0")` → `format!("{:0>4}", s)`. The width must be a number literal. */
+  padStart(width: usize, fill?: char): string; padEnd(width: usize, fill?: char): string;
 }
-interface Number { toString(): string; toFixed(n: usize): string }
+/** `n.toString(16)` → `format!("{:x}", n)` (2 → `{:b}`, 8 → `{:o}`). `n.toFixed(2)` → `format!("{:.2}", n)`. */
+interface Number { toString(radix?: 2 | 8 | 10 | 16): string; toFixed(n: usize): string }
 interface Boolean { toString(): string }
 declare const Math: {
   readonly PI: f64; readonly E: f64; floor(x: number): number; ceil(x: number): number; round(x: number): number;

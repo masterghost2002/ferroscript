@@ -169,7 +169,7 @@ pub trait Pet {
 }
 
 pub fn report(s: &dyn Shape) {
-    println!("{} {}", s.name(), format!("{:.1}", s.area()));
+    println!("{} {:.1}", s.name(), s.area());
 }
 
 pub fn total_area<T: Shape>(items: &Vec<T>) -> f64 {
