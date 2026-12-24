@@ -318,12 +318,9 @@
   "id": "generics/phantom_units",
   "chapter": "generics",
   "source": "src/generics/phantom/testcase_units.md#2",
-  "status": "ts-error",
-  "reason": "port.ts:24:19: Operator '+' cannot be applied to types 'Length<Inch>' and 'Length<Inch>'.",
-  "feature": "operator-overloading",
-  "also": [
-   "phantom-type"
-  ]
+  "status": "rustc-error",
+  "reason": "port.ts:8: type parameter `Unit` is never used",
+  "feature": "phantom-type"
  },
  {
   "id": "scope/raii_drop",
@@ -404,9 +401,9 @@
   "id": "trait/ops",
   "chapter": "trait",
   "source": "src/trait/ops.md",
-  "status": "ts-error",
-  "reason": "port.ts:22:30: Operator '+' cannot be applied to types 'Foo' and 'Bar'.",
-  "feature": "operator-overloading"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "trait/drop",

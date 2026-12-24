@@ -11,6 +11,7 @@
 import ts from "typescript";
 import { positionOf, type Ctx } from "../compiler/context.ts";
 import { CompileError, fail, internalErrorMessage } from "../compiler/diagnostics.ts";
+import { operatorCall } from "../types/operator-methods.ts";
 import { MUTATING_METHODS } from "../types/prelude.ts";
 import { numberKind, numberLiteral } from "../types/number-kinds.ts";
 import {
@@ -181,6 +182,12 @@ export function emitVariable(cx: Ctx, d: ts.VariableDeclaration): string {
   const typeText = d.type ? ": " + rustType(cx, d.type) : "";
 
   if (!init) return `let ${changed ? "mut " : ""}${emitPattern(cx, d.name)}${typeText};`;
+  const operator = !d.type && inner && ts.isBinaryExpression(inner) ? operatorCall(cx.checker, inner) : undefined;
+  if (operator) {
+    // TypeScript gives the variable the type `any`, and every later use of it would lose its type.
+    const name = d.name.getText(cx.file);
+    fail(d.name, `TypeScript can't tell what this operator gives. Write the type: const ${name}: ${cx.checker.typeToString(operator.returns)} = ...`);
+  }
   if (ts.isArrowFunction(skipParens(init))) {
     return `let ${mut}${emitPattern(cx, d.name)}${typeText} = ${typeText ? coerce(cx, init, annotated) : emitExpr(cx, init)};`;
   }

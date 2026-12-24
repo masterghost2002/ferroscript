@@ -128,7 +128,7 @@ Ferroscript writes Rust you could have written, but Rust has ideas with no TypeS
 - Several files, `import`, and crates from crates.io
 - `async` / `await`
 - Named lifetimes, macros and `unsafe`, except inside `` rust`...` ``
-- Operators on your own types, like `a + b` for two `Point`s, and associated types in traits
+- Associated types in traits
 
 Here is what you see when you hit a limit, and what to do instead:
 

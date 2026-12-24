@@ -16,6 +16,7 @@ TypeScript uses interfaces and classes both for the shape of data and for shared
 | `@Tuple class X` | a tuple struct `struct X(...)`; fields are `.0`, `.1`... |
 | `@Derive(Copy, PartialOrd) class X` | more derives: `#[derive(..., Copy, PartialOrd)]` |
 | `debug(x)` / `debug(x, true)` | `format!("{:?}", x)` / `format!("{:#?}", x)` |
+| an `add(other)` method, then `a + b` | `impl std::ops::Add` (also `sub`, `mul`, `div`, `rem` for `-` `*` `/` `%`) |
 
 ## Structs and classes
 
@@ -267,6 +268,76 @@ Person {
 ```
 
 `run.plus(run)` works, and `run` is still usable afterwards, because `@Derive(Copy)` makes `Meters` copy like a number (chapter 3). `JSON.stringify(x)` also works and means the same as `debug(x)`, with an indent meaning `debug(x, true)`. Keep in mind that the text is Rust's Debug format, not JSON. Decorators only work on classes; TypeScript doesn't allow them on interfaces.
+
+## Operators on your own types
+
+TypeScript has no way to make `+` work on a class. Ferroscript adds one: give the class an `add` method, and `a + b` calls it. `sub`, `mul`, `div` and `rem` do the same for `-`, `*`, `/` and `%`. These are the names Rust uses for its operator traits.
+
+[`examples/04-operators.ts`](examples/04-operators.ts):
+
+```ts
+@Derive(Copy)
+class Money {
+  constructor(public cents: i64) {}
+
+  add(other: Money): Money {
+    return new Money(this.cents + other.cents);
+  }
+
+  mul(times: i64): Money {
+    return new Money(this.cents * times);
+  }
+
+  toString(): string {
+    return `$${this.cents / 100}.${(this.cents % 100).toString().padStart(2, "0")}`;
+  }
+}
+
+function main() {
+  const price = new Money(1250);
+  const tip = new Money(205);
+  const total: Money = price + tip;
+  console.log(`total ${total}, three meals ${price * 3}`);
+  console.log(price.add(tip).cents, price.cents);
+}
+```
+
+```rust
+impl std::ops::Add<Money> for Money {
+    type Output = Money;
+    fn add(self, rhs: Money) -> Money {
+        Money::add(&self, rhs)
+    }
+}
+
+impl std::ops::Mul<i64> for Money {
+    type Output = Money;
+    fn mul(self, rhs: i64) -> Money {
+        Money::mul(&self, rhs)
+    }
+}
+
+pub fn main() {
+    let price = Money::new(1250);
+    let tip = Money::new(205);
+    let total: Money = price + tip;
+    println!("total {}, three meals {}", total, price * 3);
+    println!("{} {}", price.add(tip).cents, price.cents);
+}
+```
+
+```
+total $14.55, three meals $37.50
+1455 1250
+```
+
+What to notice:
+
+- The right side can be any type: `price * 3` multiplies `Money` by an `i64`.
+- `const total: Money` has its type written. TypeScript doesn't know what `price + tip` gives, so without the type Ferroscript stops and asks for it. Inside `console.log` or as an argument, no type is needed.
+- `a + b` gives both sides away, like passing them to a function. `Money` is `@Derive(Copy)`, so `price` is still usable. Without `Copy`, write `clone(a) + b` when you need `a` again.
+- `price.add(tip)` still works as a normal method call.
+- Your editor underlines `price + tip`, because to TypeScript it is an error. Ferroscript checks the `add` method instead, and reports a real mistake if there is one.
 
 ## Why Rust needs this
 

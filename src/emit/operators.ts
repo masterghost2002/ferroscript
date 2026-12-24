@@ -8,6 +8,7 @@
  * - `x ?? y` becomes `x.unwrap_or(y)`, or `x.or(y)` when y may be empty too.
  * - `+` on text becomes `format!(...)`.
  * - `**` becomes `.pow()` / `.powf()`.
+ * - `a + b` on the user's types stays `a + b`; classes.ts prints the `impl Add` behind it.
  * - Both sides of arithmetic must be the same number kind, so literals take the kind of the
  *   other side (see types/number-kinds.ts).
  */
@@ -19,6 +20,7 @@ import { ARITHMETIC_OPERATORS, BIT_OPERATORS, numberKind, numberLiteral, sharedN
 import {
   isBoolType, isBorrowType, isNullable, isPlainValue, isTextType, literalEnumOf, nonNull, rustMark, typeOf, variantOf,
 } from "../types/queries.ts";
+import { operatorCall, type OperatorCall } from "../types/operator-methods.ts";
 import { isAssignment, isNullLiteral, skipParens } from "../util/ast.ts";
 import { pascal } from "../util/names.ts";
 import { rustString } from "../util/rust-text.ts";
@@ -44,6 +46,9 @@ export function emitBinary(cx: Ctx, e: ts.BinaryExpression, want: string | null 
   if (op === K.QuestionQuestionToken) return nullishDefault(cx, left, right, want);
   if (EQUALITY.has(op)) return equality(cx, e, left, right);
 
+  const call = operatorCall(cx.checker, e);
+  if (call) return userOperator(cx, call, left, right, opText);
+
   if (op === K.PlusToken && (isTextType(cx, typeOf(cx, left)) || isTextType(cx, typeOf(cx, right)))) {
     // "a" + b + "c" → format!("a{}c", b): flatten the chain of + into one template
     const pieces: ts.Expression[] = [];
@@ -66,6 +71,16 @@ export function emitBinary(cx: Ctx, e: ts.BinaryExpression, want: string | null 
     return `${operand(cx, left, kind)} ${opText} ${operand(cx, right, kind)}`;
   }
   fail(e, `The ${opText} operator isn't supported.`);
+}
+
+/**
+ * `a + b` where a's class has `add(rhs)`. Rust's `Add` takes both sides by value, so like a
+ * function call it gives them away (unless they're Copy); a borrowed left side needs clone().
+ */
+function userOperator(cx: Ctx, call: OperatorCall, left: ts.Expression, right: ts.Expression, opText: string): string {
+  const owner = cx.checker.getTypeAtLocation(call.method.parent);
+  const rhs = typeOf(cx, call.method.parameters[0]);
+  return `${parenthesize(left, coerce(cx, left, owner))} ${opText} ${parenthesize(right, coerce(cx, right, rhs))}`;
 }
 
 /** `a && b`, `a || b`. Mixed `&&`/`||` keep their brackets, since Rust warns about them. */

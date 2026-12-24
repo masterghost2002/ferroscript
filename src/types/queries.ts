@@ -19,7 +19,8 @@
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
 import { requestedDerives, type LiteralEnum, type StructDecl, type Variant } from "../analysis/declarations.ts";
-import { nameText } from "../util/ast.ts";
+import { nameText, skipParens } from "../util/ast.ts";
+import { operatorCall } from "./operator-methods.ts";
 
 const F = ts.TypeFlags;
 
@@ -34,7 +35,11 @@ export function symbolOf(cx: Ctx, node: ts.Node): ts.Symbol | undefined {
 
 /** The type of an expression or type node, as TypeScript sees it at that spot. */
 export function typeOf(cx: Ctx, node: ts.Node): ts.Type {
-  return cx.checker.getTypeAtLocation(node);
+  const t = cx.checker.getTypeAtLocation(node);
+  if (!(t.flags & ts.TypeFlags.Any) || !ts.isExpression(node)) return t;
+  // TypeScript calls `a + b` on objects `any`. It is whatever the user's `a.add(b)` returns.
+  const x = skipParens(node);
+  return (ts.isBinaryExpression(x) && operatorCall(cx.checker, x)?.returns) || t;
 }
 
 /** Where the name was declared: `user` → the `const user = ...` node. */

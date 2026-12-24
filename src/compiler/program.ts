@@ -13,6 +13,7 @@
  */
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
+import { isDefinedOperatorError } from "../types/operator-methods.ts";
 import type { Diagnostic } from "./diagnostics.ts";
 
 /** The type declarations that describe Rust to TypeScript. */
@@ -55,6 +56,7 @@ export function loadProgram(file: string): LoadedProgram {
   if (sourceFile) {
     for (const d of ts.getPreEmitDiagnostics(program)) {
       if (IGNORED_TS_ERRORS.has(d.code)) continue;
+      if (isDefinedOperatorError(checker, sourceFile, d)) continue; // `a + b` where a's class has add()
       const msg = ts.flattenDiagnosticMessageText(d.messageText, "\n");
       if (d.file === sourceFile && d.start !== undefined) {
         const p = sourceFile.getLineAndCharacterOfPosition(d.start);

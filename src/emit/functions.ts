@@ -33,6 +33,12 @@ export interface FunctionOptions {
   name?: string;
 }
 
+/** The Rust return type: the annotation, or what TypeScript infers. `()` when it returns nothing. */
+export function returnType(cx: Ctx, n: FunctionLike): string {
+  if (n.type) return n.type.kind === ts.SyntaxKind.VoidKeyword ? "()" : rustType(cx, n.type);
+  return inferredReturnType(cx, cx.checker.getReturnTypeOfSignature(cx.checker.getSignatureFromDeclaration(n)!), n.name ?? n);
+}
+
 export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions = {}): string {
   if (n.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword)) fail(n, "async functions aren't supported yet.");
   if ((n as ts.FunctionDeclaration).asteriskToken) fail(n, "Generator functions aren't supported.");
@@ -69,9 +75,7 @@ export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions 
     }
   }
 
-  const returns = n.type
-    ? n.type.kind === ts.SyntaxKind.VoidKeyword ? "()" : rustType(cx, n.type)
-    : inferredReturnType(cx, cx.checker.getReturnTypeOfSignature(cx.checker.getSignatureFromDeclaration(n)!), n.name ?? n);
+  const returns = returnType(cx, n);
   const head = `${lineMarker(cx, n)}${options.pub === false ? "" : "pub "}fn ${options.name ?? snake(nameText(n.name))}${genericParams(cx, n)}(${params.join(", ")})${returns === "()" ? "" : " -> " + returns}`;
 
   const body = ts.isMethodSignature(n) ? undefined : n.body;

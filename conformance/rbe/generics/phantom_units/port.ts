@@ -21,8 +21,8 @@ function main() {
   const oneMeter = new Length<Mm>(1000);
 
   // `+` calls the `add()` method we implemented for `Length<Unit>`.
-  const twoFeet = oneFoot + oneFoot;
-  const twoMeters = oneMeter + oneMeter;
+  const twoFeet: Length<Inch> = oneFoot + oneFoot;
+  const twoMeters: Length<Mm> = oneMeter + oneMeter;
 
   // Addition works.
   console.log(`one foot + one_foot = ${twoFeet.value.toFixed(1)} in`);
