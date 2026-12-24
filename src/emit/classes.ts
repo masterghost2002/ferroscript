@@ -35,7 +35,7 @@ import { deriveAttribute } from "./derives.ts";
 import { emitExpr } from "./expressions.ts";
 import { emitFunction, returnType } from "./functions.ts";
 import { lineMarker } from "./layout.ts";
-import { constType, fieldType, genericParams, rustType, typeFromValue } from "./rust-types.ts";
+import { constType, fieldType, genericParams, holdsBorrow, rustType, typeFromValue, withLifetime } from "./rust-types.ts";
 import { emitStatement } from "./statements.ts";
 import { emitStruct } from "./type-decls.ts";
 
@@ -169,7 +169,9 @@ function emitConstructor(cx: Ctx, n: ts.ClassDeclaration, ctor: ts.ConstructorDe
       } else {
         const symbol = symbolOf(cx, p.name);
         const mut = symbol && cx.mutated.has(symbol) ? "mut " : "";
-        params.push(`${mut}${name}: ${p.questionToken ? `Option<${rustType(cx, p.type)}>` : rustType(cx, p.type, "param")}`);
+        const type = p.questionToken ? `Option<${rustType(cx, p.type)}>` : rustType(cx, p.type, "param");
+        // A borrow the struct keeps must live as long as the struct: `value: &'a i32`.
+        params.push(`${mut}${name}: ${holdsBorrow(cx, n) ? withLifetime(type) : type}`);
       }
       if (p.initializer) body += `${lineMarker(cx, p)}let ${name} = ${name}.unwrap_or_else(|| ${coerce(cx, p.initializer, p.type && typeOf(cx, p.type))});\n`;
       if (ts.isParameterPropertyDeclaration(p, ctor!)) ready.add(nameText(p.name));

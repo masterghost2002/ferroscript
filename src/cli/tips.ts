@@ -12,7 +12,8 @@ const TIPS: Readonly<Record<string, string>> = {
   E0507: "you can't take a value out of something borrowed. Use clone(...).",
   E0308: "two different types meet here. For numbers convert with `x as i32`; plain `number` means f64.",
   E0277: "these types don't work together. For numbers convert with `x as f64`; plain `number` means f64.",
-  E0106: "Rust can't tell which input this borrow comes from. Return an owned value with clone(), or write this function in rust`...`.",
+  E0106: "Rust can't tell where this borrow comes from. Return or store an owned value instead: string, or clone(x).",
+  E0515: "this value is made inside the function and goes away when it returns, so it can't be lent out. Return string (or T) instead of str (or Ref<T>).",
   E0373: "the closure may live longer than this variable. Wrap it: move(() => ...).",
 };
 

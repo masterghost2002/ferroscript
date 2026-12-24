@@ -97,6 +97,10 @@ function shout(word: str): string {
   return word.toUpperCase() + "!";
 }
 
+function longer(a: str, b: str): str {
+  return a.length >= b.length ? a : b;
+}
+
 function main() {
   let name: string = "Asha";
   name += " Rao";
@@ -104,6 +108,7 @@ function main() {
 
   const city = "Pune";
   console.log(city.length, "héllo".length, city.repeat(2), city.startsWith("Pu"));
+  console.log(longer(city, "Mumbai"));
   // ... split, trim, replaceAll, includes: see the full file
 }
 ```
@@ -113,18 +118,24 @@ pub fn shout(word: &str) -> String {
     format!("{}!", word.to_uppercase())
 }
 
+pub fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.chars().count() >= b.chars().count() { a } else { b }
+}
+
 pub fn main() {
     let mut name: String = "Asha".to_string();
     name.push_str(" Rao");
     println!("{} {}", shout(&name), initials("Asha", "Rao"));
     let city = "Pune".to_string();
     println!("{} {} {} {}", city.chars().count(), "héllo".to_string().chars().count(), city.repeat(2), city.starts_with("Pu"));
+    println!("{}", longer(&city, "Mumbai"));
     // ...
 }
 ```
 
 - `string` becomes `String`: text you own and can change. `+=` becomes `push_str`.
 - `str` becomes `&str`: borrowed text you can only read. Use it for parameters. Callers can pass a literal or a `string`, and the `&` is added for you.
+- A function can return `str` when the result is one of its `str` parameters, like `longer`. Rust needs to know how long the result stays valid, so it gets `'a`, a *lifetime*: "as long as `a` and `b` are both alive". With a single `str` parameter, Rust works that out without `'a`.
 - `.length` counts characters, so `"héllo".length` is `5`. In JavaScript it counts UTF-16 units.
 - A single character has the type `char`. `word.chars()` gives a `char[]`.
 
@@ -187,22 +198,23 @@ error: Element implicitly has an 'any' type because expression of type '0' can't
 
 Rust text can't be indexed, because one character can take several bytes. Use `word.chars()[0]`.
 
-**Returning `str`** ([`errors/02-return-str.ts`](examples/errors/02-return-str.ts)):
+**Returning `str` made inside the function** ([`errors/02-return-str.ts`](examples/errors/02-return-str.ts)):
 
 ```ts
-function longer(a: str, b: str): str {
-  return a.length > b.length ? a : b;
+function greeting(name: str): str {
+  const text = "hi " + name;
+  return text;
 }
 ```
 
 ```
-error: missing lifetime specifier (expected named lifetime parameter)
-  errors/02-return-str.ts:1
-    1 | function longer(a: str, b: str): str {
-  fix: Rust can't tell which input this borrow comes from. Return an owned value with clone(), or write this function in rust`...`.
+error: cannot return reference to local variable `text` (returns a reference to data owned by the current function)
+  errors/02-return-str.ts:3
+    3 | return text;
+  fix: this value is made inside the function and goes away when it returns, so it can't be lent out. Return string (or T) instead of str (or Ref<T>).
 ```
 
-A `str` is borrowed from somewhere, and Rust needs to know where. Return `string` instead: `function longer(a: str, b: str): string`. Ferroscript makes the copy for you.
+A `str` is borrowed from somewhere. `text` belongs to `greeting` and is freed when it returns, so nothing can borrow it after that. Return `string` instead: `function greeting(name: str): string`.
 
 ## Try it
 

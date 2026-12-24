@@ -358,20 +358,17 @@
   "id": "scope/lifetime_fn",
   "chapter": "scope",
   "source": "src/scope/lifetime/fn.md",
-  "status": "rustc-error",
-  "reason": "port.ts:17: missing lifetime specifier",
-  "feature": "lifetimes"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "scope/lifetime_struct",
   "chapter": "scope",
   "source": "src/scope/lifetime/struct.md",
-  "status": "rustc-error",
-  "reason": "port.ts:3: missing lifetime specifier",
-  "feature": "lifetimes",
-  "also": [
-   "tuple-variant"
-  ]
+  "status": "wrong-output",
+  "reason": "line 3: got \"x is borrowed in Ref { value: 18 }\", want \"x is borrowed in Ref(18)\"",
+  "feature": "tuple-variant"
  },
  {
   "id": "trait/trait",

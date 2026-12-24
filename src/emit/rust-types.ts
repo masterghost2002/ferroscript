@@ -7,6 +7,12 @@
  *
  * We print from the type *node* (the annotation as written), not from the checker's `ts.Type`.
  * The written form keeps the user's names (`Shape`, `Ref<User>`), which is what Rust needs.
+ *
+ * A borrow kept inside a struct needs a lifetime, a name for "as long as the borrowed value
+ * lives". Ferroscript uses one, `'a`, for every borrow in a struct's fields:
+ *   class Borrowed { constructor(public value: Ref<i32>) {} }  → pub struct Borrowed<'a> { pub value: &'a i32 }
+ * Elsewhere such a struct is printed `Borrowed<'_>`: "some lifetime, Rust, you work it out".
+ * In a field, or in a function that ties its borrows together (functions.ts), `'_` becomes `'a`.
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
@@ -14,7 +20,8 @@ import { fail } from "../compiler/diagnostics.ts";
 import { NUMBER_TYPES, TRAIT_PATHS, wrapperPath } from "../types/prelude.ts";
 import { numberKind } from "../types/number-kinds.ts";
 import {
-  isBoolType, isBorrowType, isNullable, isNumberType, isTextType, literalEnumOf, nonNull, rustMark, structDeclOf, typeOf,
+  declarationOf, isBoolType, isBorrowType, isNullable, isNumberType, isTextType, isUserDeclaration, literalEnumOf, nonNull,
+  rustMark, structDeclOf, symbolOf, typeOf, typeParts,
 } from "../types/queries.ts";
 import { nameText } from "../util/ast.ts";
 
@@ -86,7 +93,10 @@ function namedType(cx: Ctx, node: ts.TypeReferenceNode, slot: TypeSlot): string 
   const wrapper = wrapperPath(name);
   if (wrapper && !cx.decls.structs.has(name)) return `${wrapper}<${args.map((x) => rustType(cx, x, "behind")).join(", ")}>`;
 
-  const full = name + (args.length ? `<${args.map((x) => rustType(cx, x)).join(", ")}>` : "");
+  const printed = args.map((x) => rustType(cx, x));
+  const decl = declarationOf(cx, node.typeName);
+  if (decl && holdsBorrow(cx, decl)) printed.unshift("'_");
+  const full = name + (printed.length ? `<${printed.join(", ")}>` : "");
   if (cx.decls.traits.has(name)) {
     if (slot === "behind") return "dyn " + full;
     if (slot === "param") return "impl " + full;
@@ -156,7 +166,7 @@ interface FieldLike {
 export function fieldType(cx: Ctx, member: ts.Node): string {
   const field = member as FieldLike;
   if (!field.type && !field.initializer) fail(member, "Write the type of this field.");
-  const t = field.type ? rustType(cx, field.type) : typeFromValue(cx, field.initializer!);
+  const t = withLifetime(field.type ? rustType(cx, field.type) : typeFromValue(cx, field.initializer!));
   return field.questionToken ? `Option<${t}>` : t;
 }
 
@@ -171,14 +181,48 @@ export function constType(cx: Ctx, d: ts.VariableDeclaration | ts.PropertyDeclar
  * With `bare`, only the names (`<T>`), as needed after `impl<T> Name` in `impl<T: Bound> Name<T>`.
  */
 export function genericParams(cx: Ctx, node: ts.DeclarationWithTypeParameterChildren, bare = false): string {
-  const params = node.typeParameters;
-  if (!params?.length) return "";
-  const printed = params.map((p) => {
+  const printed = (node.typeParameters ?? []).map((p) => {
     if (bare || !p.constraint) return p.name.text;
     const bounds = ts.isIntersectionTypeNode(p.constraint) ? p.constraint.types : [p.constraint];
     return p.name.text + ": " + bounds.map((b) => traitPath(b.getText(cx.file))).join(" + ");
   });
-  return "<" + printed.join(", ") + ">";
+  if (holdsBorrow(cx, node)) printed.unshift(LIFETIME);
+  return printed.length ? "<" + printed.join(", ") + ">" : "";
+}
+
+/** The one lifetime Ferroscript writes. */
+export const LIFETIME = "'a";
+
+/** `&T` → `&'a T`, `&mut T` → `&'a mut T`, `Borrowed<'_>` → `Borrowed<'a>`. `&'static` stays. */
+export function withLifetime(rust: string): string {
+  return rust.replace(/&(?!')/g, `&${LIFETIME} `).replaceAll("'_", LIFETIME);
+}
+
+/**
+ * A struct or enum with a borrowed field: it needs `<'a>`, and so does every `impl` for it.
+ * TS API: `checker.getDeclaredTypeOfSymbol(symbol)` is the type a declaration declares (a class's
+ * instance type, an alias's union), and `checker.getPropertiesOfType(type)` lists its fields.
+ */
+export function holdsBorrow(cx: Ctx, node: ts.Node, seen = new Set<ts.Node>()): boolean {
+  if (!(ts.isClassDeclaration(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) || !node.name) return false;
+  if (seen.has(node)) return false; // a type that contains itself
+  seen.add(node);
+  const symbol = symbolOf(cx, node.name);
+  if (!symbol) return false;
+  return typeParts(cx.checker.getDeclaredTypeOfSymbol(symbol)).some((t) =>
+    cx.checker.getPropertiesOfType(t).some((p) => borrows(cx, cx.checker.getTypeOfSymbol(p), seen)));
+}
+
+/** A field type that borrows: `Ref<T>`, `Mut<T>`, `str`, or a struct or enum that holds a borrow. */
+function borrows(cx: Ctx, t: ts.Type, seen: Set<ts.Node>): boolean {
+  if (isBorrowType(cx, t) || rustMark(cx, t) === "str") return true;
+  // shortcut: only direct fields (and `| null`); a Vec or Box of a borrowing struct isn't seen.
+  const symbols = [t.aliasSymbol, ...typeParts(nonNull(cx, t)).map((part) => part.symbol)];
+  return symbols.some((s) => {
+    const d = s?.declarations?.[0];
+    const owner = d && ts.isTypeLiteralNode(d) ? ts.findAncestor(d, ts.isTypeAliasDeclaration) : d;
+    return !!owner && isUserDeclaration(cx, owner) && holdsBorrow(cx, owner, seen);
+  });
 }
 
 function traitPath(name: string): string {

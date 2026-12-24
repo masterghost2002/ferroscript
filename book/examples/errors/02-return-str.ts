@@ -1,4 +1,5 @@
-function longer(a: str, b: str): str {
-  return a.length > b.length ? a : b;
+function greeting(name: str): str {
+  const text = "hi " + name;
+  return text;
 }
-console.log(longer("hi", "hello"));
+console.log(greeting("Asha"));

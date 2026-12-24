@@ -8,6 +8,11 @@
  *
  * The `self` parameter comes from analysis/mutation.ts: methods that change `this` take
  * `&mut self`, the others `&self`. A `this: Own<T>` parameter makes the method consume the object.
+ *
+ * Returning a borrow: with one borrowed parameter, Rust knows the result borrows from it. With
+ * several, it can't tell which, so we tie them all to one lifetime, `'a`:
+ *   function longer(a: str, b: str): str  → pub fn longer<'a>(a: &'a str, b: &'a str) -> &'a str
+ * The result then lives as long as the shortest-lived argument.
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
@@ -19,7 +24,7 @@ import { snake } from "../util/names.ts";
 import { coerce } from "./coerce.ts";
 import { emitPattern } from "./expressions.ts";
 import { lineMarker } from "./layout.ts";
-import { genericParams, inferredReturnType, rustType, typeFromValue } from "./rust-types.ts";
+import { LIFETIME, genericParams, inferredReturnType, rustType, typeFromValue, withLifetime } from "./rust-types.ts";
 import { emitBody } from "./statements.ts";
 
 export type FunctionLike = ts.FunctionDeclaration | ts.MethodDeclaration | ts.MethodSignature | ts.GetAccessorDeclaration;
@@ -75,8 +80,18 @@ export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions 
     }
   }
 
-  const returns = returnType(cx, n);
-  const head = `${lineMarker(cx, n)}${options.pub === false ? "" : "pub "}fn ${options.name ?? snake(nameText(n.name))}${genericParams(cx, n)}(${params.join(", ")})${returns === "()" ? "" : " -> " + returns}`;
+  let returns = returnType(cx, n);
+  let generics = genericParams(cx, n);
+  // shortcut: every borrowed parameter gets 'a, even one the result can't come from; tracing
+  // which parameters reach a `return` would allow more calls. Methods keep Rust's own rule
+  // (the result borrows from self).
+  const borrows = (p: string) => /^\w+: &/.test(p) || p.includes("'_");
+  if (!options.self && /&|'_/.test(returns) && params.filter(borrows).length > 1) {
+    params.forEach((p, i) => { if (borrows(p)) params[i] = withLifetime(p); });
+    returns = withLifetime(returns);
+    generics = generics ? `<${LIFETIME}, ${generics.slice(1)}` : `<${LIFETIME}>`;
+  }
+  const head = `${lineMarker(cx, n)}${options.pub === false ? "" : "pub "}fn ${options.name ?? snake(nameText(n.name))}${generics}(${params.join(", ")})${returns === "()" ? "" : " -> " + returns}`;
 
   const body = ts.isMethodSignature(n) ? undefined : n.body;
   if (!body) return head + ";\n"; // a trait method without a default body

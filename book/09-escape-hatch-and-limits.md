@@ -106,7 +106,7 @@ Point { x: 1, y: 2 } Point { x: 1, y: 2 }
 ["pen", "cup"]
 ```
 
-`first_word` returns a borrowed `&str`, which needs a lifetime that Ferroscript can't write for you (chapter 2). In raw Rust, Rust works it out. `keep_cheap` uses Rust's `retain`, which removes items in place and has no Ferroscript method.
+`first_word` returns a piece of the text it was given. Ferroscript's `split` makes new `string`s, so only raw Rust can hand back a slice of the original. `keep_cheap` uses Rust's `retain`, which removes items in place and has no Ferroscript method.
 
 Without `@derive Copy`, `const q = p` would move `p` ([`errors/09-no-copy.ts`](examples/errors/09-no-copy.ts)):
 
@@ -121,13 +121,14 @@ error: borrow of moved value: `p` (value borrowed here after move)
 
 ## Why Rust needs this
 
-Ferroscript writes Rust you could have written, but Rust has ideas with no TypeScript shape, such as named lifetimes, macros and `unsafe`. Rather than invent TypeScript for each one, Ferroscript lets you drop down to Rust for the few lines that need it, and keeps the rest of your program in TypeScript.
+Ferroscript writes Rust you could have written, but Rust has ideas with no TypeScript shape, such as macros, `unsafe` and borrows with different lifetimes. Rather than invent TypeScript for each one, Ferroscript lets you drop down to Rust for the few lines that need it, and keeps the rest of your program in TypeScript.
 
 ## Not supported yet
 
 - Several files, `import`, and crates from crates.io
 - `async` / `await`
-- Named lifetimes, macros and `unsafe`, except inside `` rust`...` ``
+- Macros and `unsafe`, except inside `` rust`...` ``
+- More than one lifetime. Ferroscript ties every borrow in a function's result, or in a struct, to one lifetime `'a` (chapters 2 and 3)
 - Associated types in traits
 
 Here is what you see when you hit a limit, and what to do instead:
