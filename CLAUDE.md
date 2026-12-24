@@ -36,6 +36,7 @@ node src/cli/main.ts run <file.ts>     # compile and run
 | What needs `mut` / `&mut self` | src/analysis/mutation.ts |
 | Type checker questions, prelude markers | src/types/queries.ts |
 | i32 vs f64 vs usize | src/types/number-kinds.ts |
+| `a + b` on user types → their `add()` method | src/types/operator-methods.ts |
 | Type annotations → Rust types | src/emit/rust-types.ts |
 | Fitting a value into a slot (borrow, Some, Box, to_string) | src/emit/coerce.ts |
 | Expressions / operators / literals / calls / std methods | src/emit/{expressions,operators,literals,calls,stdlib}.ts |
