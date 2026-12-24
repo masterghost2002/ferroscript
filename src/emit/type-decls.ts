@@ -31,7 +31,7 @@ export function emitTypeDeclaration(cx: Ctx, n: ts.InterfaceDeclaration | ts.Typ
   if (ts.isEnumDeclaration(n)) {
     const members = n.members.map((m) => {
       if (m.initializer && ts.isStringLiteral(m.initializer)) return nameText(m.name); // Rust enums have no string values
-      return nameText(m.name) + (m.initializer ? ` = ${m.initializer.getText(cx.file)}` : "");
+      return nameText(m.name) + (m.initializer ? ` = ${m.initializer.getText()}` : "");
     });
     return `${at}${PLAIN_ENUM_DERIVES}pub enum ${name} { ${members.join(", ")} }\n\n`;
   }
@@ -60,7 +60,7 @@ export function emitTypeDeclaration(cx: Ctx, n: ts.InterfaceDeclaration | ts.Typ
   if (!n.members.every(ts.isMethodSignature)) {
     fail(n, "An interface with methods becomes a Rust trait, and traits can't have fields. Use a method instead.");
   }
-  const supertraits = parents.length ? ": " + parents.map((h) => h.getText(cx.file)).join(" + ") : "";
+  const supertraits = parents.length ? ": " + parents.map((h) => h.getText()).join(" + ") : "";
   const methods = n.members.map((m) => emitFunction(cx, m as ts.MethodSignature, { self: true, pub: false }));
   return `${at}pub trait ${name}${generics}${supertraits} {\n${methods.join("")}}\n\n`;
 }

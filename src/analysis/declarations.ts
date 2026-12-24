@@ -64,7 +64,8 @@ export interface Declarations {
   plainEnums: Set<string>;
 }
 
-export function findDeclarations(file: ts.SourceFile): Declarations {
+/** The user's types in all of the program's files (by name, so two files can't share a type name). */
+export function findDeclarations(files: readonly ts.SourceFile[]): Declarations {
   const found: Declarations = {
     enums: new Map(),
     variants: new Map(),
@@ -73,7 +74,7 @@ export function findDeclarations(file: ts.SourceFile): Declarations {
     plainEnums: new Set(),
   };
 
-  walk(file, (node) => {
+  for (const file of files) walk(file, (node) => {
     if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type)) {
       const members = node.type.types;
       if (members.every((m) => ts.isLiteralTypeNode(m) && ts.isStringLiteral(m.literal))) {

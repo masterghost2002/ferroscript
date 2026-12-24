@@ -56,7 +56,7 @@ export function rustType(cx: Ctx, node: ts.TypeNode | undefined, slot: TypeSlot 
   if (ts.isUnionTypeNode(node)) return optionType(cx, node);
   if (ts.isFunctionTypeNode(node)) return closureType(cx, node, slot, "Fn");
   if (ts.isTypeReferenceNode(node)) return namedType(cx, node, slot);
-  fail(node, `This type isn't supported yet: ${node.getText(cx.file)}`);
+  fail(node, `This type isn't supported yet: ${node.getText()}`);
 }
 
 /** `T | null` and `T | undefined` → `Option<T>`. Any other union needs a name (it becomes an enum). */
@@ -70,7 +70,7 @@ function optionType(cx: Ctx, node: ts.UnionTypeNode): string {
 
 /** A name with optional type arguments: `i32`, `Ref<User>`, `Map<string, i32>`, `Shape`. */
 function namedType(cx: Ctx, node: ts.TypeReferenceNode, slot: TypeSlot): string {
-  const name = node.typeName.getText(cx.file);
+  const name = node.typeName.getText();
   const args = node.typeArguments ?? [];
   if (NUMBER_TYPES.has(name) || name === "char") return name;
   if (name === "str") return "&str";
@@ -184,7 +184,7 @@ export function genericParams(cx: Ctx, node: ts.DeclarationWithTypeParameterChil
   const printed = (node.typeParameters ?? []).map((p) => {
     if (bare || !p.constraint) return p.name.text;
     const bounds = ts.isIntersectionTypeNode(p.constraint) ? p.constraint.types : [p.constraint];
-    return p.name.text + ": " + bounds.map((b) => traitPath(b.getText(cx.file))).join(" + ");
+    return p.name.text + ": " + bounds.map((b) => traitPath(b.getText())).join(" + ");
   });
   if (holdsBorrow(cx, node)) printed.unshift(LIFETIME);
   return printed.length ? "<" + printed.join(", ") + ">" : "";

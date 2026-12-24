@@ -13,6 +13,8 @@ export interface Diagnostic {
   line: number;
   col: number;
   msg: string;
+  /** The imported .ts file it's in, relative to the main file's folder. Missing for the main file. */
+  file?: string;
 }
 
 export class CompileError extends Error {

@@ -74,7 +74,7 @@ function canDisplay(cx: Ctx, t: ts.Type): boolean {
   if (t.flags & ts.TypeFlags.TypeParameter) {
     // a generic T can be displayed when it is declared `T extends Display`
     const decl = t.symbol.declarations?.[0] as ts.TypeParameterDeclaration | undefined;
-    return /Display/.test(decl?.constraint?.getText(cx.file) ?? "");
+    return /Display/.test(decl?.constraint?.getText() ?? "");
   }
   if (t.flags & ts.TypeFlags.Any) return true;
   const struct = structDeclOf(cx, t);

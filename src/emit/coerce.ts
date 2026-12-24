@@ -68,7 +68,7 @@ export function coerce(cx: Ctx, e: ts.Expression, slot: ts.Type | undefined): st
 
   // Ownership: a borrowed value can't be given away, unless it can simply be copied.
   if (isBorrowed(cx, x) && !isPlainValue(cx, slot) && x.kind !== ts.SyntaxKind.ThisKeyword && !isCopyType(cx, slot)) {
-    const text = x.getText(cx.file);
+    const text = x.getText();
     fail(x, `"${text}" is only borrowed here, but this place needs to own it. Use clone(${text}).`);
   }
   if (isBorrowed(cx, x) && isCopyType(cx, slot) && !isPlainValue(cx, slot)) return "*" + emitRaw(cx, x);

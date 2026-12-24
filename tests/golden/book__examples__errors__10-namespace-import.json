@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 8,
+   "msg": "Import the names you use: import { a, b } from \"../shop/money.ts\"."
+  }
+ ]
+}

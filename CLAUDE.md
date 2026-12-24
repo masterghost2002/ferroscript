@@ -31,6 +31,7 @@ node src/cli/main.ts run <file.ts>     # compile and run
 | Concern | Module |
 |---|---|
 | Pipeline (load → analyse → emit → layout) | src/compiler/compile.ts |
+| Which file is which Rust module | src/compiler/modules.ts |
 | Shared state, scopes | src/compiler/context.ts |
 | User's types → enum/struct/trait | src/analysis/declarations.ts |
 | What needs `mut` / `&mut self` | src/analysis/mutation.ts |
@@ -41,6 +42,7 @@ node src/cli/main.ts run <file.ts>     # compile and run
 | Fitting a value into a slot (borrow, Some, Box, to_string) | src/emit/coerce.ts |
 | Expressions / operators / literals / calls / std methods | src/emit/{expressions,operators,literals,calls,stdlib}.ts |
 | Statements / if / loops / switch | src/emit/{statements,conditionals,loops,switch}.ts |
+| `import` → `use` | src/emit/imports.ts |
 | Functions / classes / type declarations / derives | src/emit/{functions,classes,type-decls,derives}.ts |
 | Indentation and the TS line map | src/emit/layout.ts |
 | CLI, rustc JSON errors, tips | src/cli/ |

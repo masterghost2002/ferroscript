@@ -33,7 +33,7 @@ export function declaredType(cx: Ctx, e: ts.Expression): ts.Type {
 
 /** The source text of an expression, used as a key for "this same object": `this.head`. */
 export function keyOf(cx: Ctx, e: ts.Expression): string {
-  return skipParens(e).getText(cx.file);
+  return skipParens(e).getText();
 }
 
 /**

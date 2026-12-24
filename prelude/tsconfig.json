@@ -11,7 +11,8 @@
     "ignoreDeprecations": "5.0",
     "types": [],
     "moduleDetection": "force",
-    "experimentalDecorators": true
+    "experimentalDecorators": true,
+    "allowImportingTsExtensions": true
   },
   "files": ["rust.d.ts"]
 }

@@ -125,7 +125,7 @@ Ferroscript writes Rust you could have written, but Rust has ideas with no TypeS
 
 ## Not supported yet
 
-- Several files, `import`, and crates from crates.io
+- Packages from crates.io or npm (your own files work: chapter 10)
 - `async` / `await`
 - Macros and `unsafe`, except inside `` rust`...` ``
 - More than one lifetime. Ferroscript ties every borrow in a function's result, or in a struct, to one lifetime `'a` (chapters 2 and 3)
@@ -135,7 +135,7 @@ Here is what you see when you hit a limit, and what to do instead:
 
 | You write | Ferroscript says | Instead |
 |---|---|---|
-| `import { helper } from "./helper";` | `Cannot find module './helper' or its corresponding type declarations.` | keep the program in one file |
+| `import { random } from "rand";` | `Cannot find module 'rand' or its corresponding type declarations.` | write it yourself, or in `` rust`...` `` |
 | `async function load(): Promise<string>` | `Cannot find name 'Promise'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later.` | use threads (chapter 8) |
 | `function show(value: any)` | `` `any` has no meaning in Rust. Give a real type. `` | a real type, or a generic with a bound |
 | `function sum(...nums: i32[])` | `Rust has no ...rest parameters. Take an array instead.` | `sum(nums: Ref<i32[]>)` |

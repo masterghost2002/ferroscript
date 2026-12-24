@@ -4,7 +4,7 @@ Rust by Example commit `dcc14f912bf8790792a2df082eddc82ab2539229`. These chapter
 
 | Chapter | Reason |
 |---|---|
-| Modules (`mod`) | About the module system; Ferroscript programs are one file with no modules or imports. |
+| Modules (`mod`) | Uses inline `mod name { ... }` blocks inside one file. Ferroscript makes a module per file (book chapter 10), and has no TypeScript `namespace` for inline ones. |
 | Crates (`crates`) | Building and linking library crates needs several compilation units. |
 | Cargo (`cargo`) | About the build tool and project layout, not the language; the examples don't run on their own. |
 | Attributes (`attribute`) | Compiler attributes (`cfg`, `dead_code`, crate attributes) have no TypeScript counterpart. |

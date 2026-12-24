@@ -3,7 +3,7 @@
   {
    "line": 1,
    "col": 24,
-   "msg": "Cannot find module './helper' or its corresponding type declarations."
+   "msg": "Cannot find module 'rand' or its corresponding type declarations."
   }
  ]
 }

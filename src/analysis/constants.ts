@@ -14,7 +14,7 @@ import { constName } from "../util/names.ts";
 
 /** Fills `cx.topConsts`: symbol → Rust constant name. */
 export function findTopConstants(cx: Ctx): void {
-  for (const statement of cx.file.statements) {
+  for (const statement of cx.files.flatMap((f) => f.statements)) {
     if (!ts.isVariableStatement(statement) || !(statement.declarationList.flags & ts.NodeFlags.Const)) continue;
     for (const d of statement.declarationList.declarations) {
       if (!d.initializer || !ts.isIdentifier(d.name)) continue;

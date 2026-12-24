@@ -105,7 +105,7 @@ function returnStatement(cx: Ctx, n: ts.ReturnStatement, isLast: boolean): strin
  */
 function throwStatement(cx: Ctx, n: ts.ThrowStatement): string {
   let error = skipParens(n.expression);
-  if (ts.isNewExpression(error) && error.expression.getText(cx.file) === "Error") error = skipParens(error.arguments![0]); // new Error(msg) → msg
+  if (ts.isNewExpression(error) && error.expression.getText() === "Error") error = skipParens(error.arguments![0]); // new Error(msg) → msg
   const returnType = functionReturnType(cx);
   const resolved = returnType && typeOf(cx, returnType);
   if (resolved && isPreludeType(cx, resolved, "Result")) {
@@ -185,7 +185,7 @@ export function emitVariable(cx: Ctx, d: ts.VariableDeclaration): string {
   const operator = !d.type && inner && ts.isBinaryExpression(inner) ? operatorCall(cx.checker, inner) : undefined;
   if (operator) {
     // TypeScript gives the variable the type `any`, and every later use of it would lose its type.
-    const name = d.name.getText(cx.file);
+    const name = d.name.getText();
     fail(d.name, `TypeScript can't tell what this operator gives. Write the type: const ${name}: ${cx.checker.typeToString(operator.returns)} = ...`);
   }
   if (ts.isArrowFunction(skipParens(init))) {
