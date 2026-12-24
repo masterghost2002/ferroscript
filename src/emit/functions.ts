@@ -52,7 +52,7 @@ export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions 
   const prologue: string[] = []; // `let x = x.unwrap_or(...)` lines for default values
   const ownThis = n.parameters.find((p) => nameText(p.name) === "this");
   if (options.self) {
-    const consumes = ownThis?.type && /^Own\b/.test(ownThis.type.getText(cx.file));
+    const consumes = ownThis?.type && /^Own\b/.test(ownThis.type.getText());
     const changes = cx.mutatingMethods.has(n);
     params.push(consumes ? (changes ? "mut self" : "self") : changes ? "&mut self" : "&self");
   }
@@ -62,7 +62,7 @@ export function emitFunction(cx: Ctx, n: FunctionLike, options: FunctionOptions 
     if (p.dotDotDotToken) fail(p, "Rust has no ...rest parameters. Take an array instead.");
     const symbol = symbolOf(cx, p.name);
     const t = p.type;
-    const isFnMut = !!t && ts.isTypeReferenceNode(t) && t.typeName.getText(cx.file) === "FnMut";
+    const isFnMut = !!t && ts.isTypeReferenceNode(t) && t.typeName.getText() === "FnMut";
     if (!t && !p.initializer) fail(p, "Write the type of this parameter.");
     const changed = !!symbol && cx.mutated.has(symbol) && !isBorrowType(cx, cx.checker.getTypeOfSymbol(symbol));
     const mut = changed || isFnMut ? "mut " : "";

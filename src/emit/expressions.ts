@@ -140,7 +140,7 @@ function prefixExpr(cx: Ctx, e: ts.PrefixUnaryExpression, want: string | null | 
 function placeExpr(cx: Ctx, e: ts.Expression, want: string | null | undefined): string {
   if ((ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) && isOptional(cx, e) && !isNullable(typeOf(cx, e))) {
     // TS narrowed it (after a check we couldn't turn into `if let`), but in Rust it's still an Option.
-    const text = e.getText(cx.file);
+    const text = e.getText();
     fail(e, `"${text}" may be empty. Rust needs a check on its own: if (${text} !== null) { ... } on a plain variable, or use ${text}! if you are sure.`);
   }
   const code = emitRaw(cx, e, want);
@@ -149,7 +149,7 @@ function placeExpr(cx: Ctx, e: ts.Expression, want: string | null | undefined): 
 
 /** rust`...`: the user's own Rust, pasted as is. `${x}` inserts a TS expression. */
 export function rawRustCode(cx: Ctx, e: ts.TaggedTemplateExpression): string {
-  if (e.tag.getText(cx.file) !== "rust") fail(e, "Only rust`...` works here.");
+  if (e.tag.getText() !== "rust") fail(e, "Only rust`...` works here.");
   const t = e.template;
   if (ts.isNoSubstitutionTemplateLiteral(t)) return t.text;
   return t.head.text + t.templateSpans.map((s) => emitRaw(cx, s.expression) + s.literal.text).join("");
@@ -224,7 +224,7 @@ export function emitProperty(cx: Ctx, e: ts.PropertyAccessExpression): string {
   const binding = narrowedField(cx, e);
   if (binding) return binding; // unpacked by a surrounding `if let` / `match`
   if (isOptional(cx, obj)) {
-    const text = obj.getText(cx.file);
+    const text = obj.getText();
     fail(obj, `"${text}" may be empty. Check it first with if (${text} !== null), or use ?. or !`);
   }
   if (obj.kind === K.ThisKeyword && cx.scope.ctor?.has(name)) return snake(name); // a local in the constructor
@@ -237,7 +237,7 @@ export function emitProperty(cx: Ctx, e: ts.PropertyAccessExpression): string {
 
   const variant = variantOf(cx, objType);
   if (variant) {
-    const text = obj.getText(cx.file);
+    const text = obj.getText();
     const tag = variant.owner.tag;
     fail(e, name === tag ? `Use switch (${text}.${name}) or === to look at "${name}".` : `Check ${text}.${tag} with a switch or if before reading "${name}".`);
   }

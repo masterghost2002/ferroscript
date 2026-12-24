@@ -220,7 +220,7 @@ export function emitCondition(cx: Ctx, e: ts.Expression): string {
   const x = skipParens(e);
   const t = typeOf(cx, x);
   if (!isBoolType(cx, t) || isNullable(t)) { // `boolean | null` is an Option<bool> in Rust, not a bool
-    fail(x, `Rust conditions must be true/false. Write the check out, like ${x.getText(cx.file)} ${isOptional(cx, x) ? "!== null" : "!== 0"}.`);
+    fail(x, `Rust conditions must be true/false. Write the check out, like ${x.getText()} ${isOptional(cx, x) ? "!== null" : "!== 0"}.`);
   }
   return emitExpr(cx, x);
 }

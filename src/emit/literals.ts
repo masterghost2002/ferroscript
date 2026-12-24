@@ -128,7 +128,7 @@ function shorthandValue(cx: Ctx, p: ts.ShorthandPropertyAssignment, fieldType: t
 
 /** `new Point(1, 2)` → `Point::new(1, 2)`. `new Map()` / `new Set()` → the Rust collection. */
 export function emitNew(cx: Ctx, e: ts.NewExpression): string {
-  const name = e.expression.getText(cx.file);
+  const name = e.expression.getText();
   if (name === "Map" || name === "Set") {
     const args = e.typeArguments ? `<${e.typeArguments.map((x) => rustType(cx, x)).join(", ")}>::` : "";
     return `${WRAPPER_PATHS[name]}::${args}new()`;

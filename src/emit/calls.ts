@@ -122,9 +122,9 @@ function methodCall(cx: Ctx, e: ts.CallExpression, callee: ts.PropertyAccessExpr
   }
   if (isUserDeclaration(cx, decl)) {
     const owner = ts.isIdentifier(obj) ? declarationOf(cx, obj) : undefined;
-    if (owner && isUserDeclaration(cx, owner) && ts.isClassDeclaration(owner)) return `${obj.getText(cx.file)}::${snake(method)}(${emitArgs(cx, e)})`; // static
+    if (owner && isUserDeclaration(cx, owner) && ts.isClassDeclaration(owner)) return `${obj.getText()}::${snake(method)}(${emitArgs(cx, e)})`; // static
     if (isOptional(cx, obj)) {
-      const text = obj.getText(cx.file);
+      const text = obj.getText();
       fail(obj, `"${text}" may be empty. Check it first with if (${text} !== null), or use ?. or !`);
     }
     // A field holding a closure needs brackets to be called: (self.on_click)(x)
