@@ -1,0 +1,18 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let counter = std::sync::Arc::new(std::sync::Mutex::new(0));\n    let mine = std::sync::Arc::clone(&counter);\n    let job = std::thread::spawn(|| {\n        let mut n = mine.lock().unwrap();\n        *n += 1;\n    });\n    job.join().unwrap();\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  5,
+  7,
+  7,
+  7
+ ],
+ "errors": []
+}

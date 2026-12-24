@@ -1,0 +1,7 @@
+next year you are 42
+nothing was typed
+"abc" is not a number
+200 is too old
+Ok(5) Err("can't divide by zero")
+3 -1 true
+5

@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 12,
+   "msg": "Write the sort like (a, b) => a.age - b.age"
+  }
+ ]
+}

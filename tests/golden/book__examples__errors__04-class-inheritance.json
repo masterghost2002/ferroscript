@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 4,
+   "col": 19,
+   "msg": "Rust has no class inheritance. Make \"Animal\" an interface or abstract class, or keep it as a field."
+  }
+ ]
+}

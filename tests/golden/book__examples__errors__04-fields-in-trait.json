@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 1,
+   "msg": "An interface with methods becomes a Rust trait, and traits can't have fields. Use a method instead."
+  }
+ ]
+}

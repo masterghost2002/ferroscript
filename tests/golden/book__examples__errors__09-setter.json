@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 1,
+   "msg": "Setters aren't supported. Use a normal method."
+  }
+ ]
+}

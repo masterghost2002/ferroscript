@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 13,
+   "msg": "Element implicitly has an 'any' type because expression of type '0' can't be used to index type 'String'.\n  Property '0' does not exist on type 'String'."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 1,
+   "col": 18,
+   "msg": "Use text.chars() to loop over text."
+  }
+ ]
+}

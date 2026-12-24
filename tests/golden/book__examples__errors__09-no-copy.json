@@ -1,0 +1,20 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct Point {\n    pub x: i32,\n    pub y: i32,\n}\n\nfn main() {\n    let p: Point = Point { x: 1, y: 2 };\n    let q = p;\n    println!(\"{:?} {:?}\", p, q);\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  3,
+  4,
+  4,
+  4
+ ],
+ "errors": []
+}

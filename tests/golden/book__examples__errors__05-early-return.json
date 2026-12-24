@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 4,
+   "col": 10,
+   "msg": "Check s.kind with a switch or if before reading \"radius\"."
+  }
+ ]
+}

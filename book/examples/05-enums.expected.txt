@@ -1,0 +1,7 @@
+East true
+6 true
+3.14 a circle of radius 1
+6.00 not a circle
+0.00 not a circle
+42 weekend weekday
+Rect { width: 2.0, height: 3.0 }

@@ -1,0 +1,18 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let mut scores: Vec<i32> = vec![1, 2, 3];\n    for s in scores.iter().copied() {\n        if s == 2 {\n            scores.push(4);\n        }\n    }\n    println!(\"{:?}\", scores);\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  3,
+  3,
+  3,
+  3,
+  5,
+  5,
+  5
+ ],
+ "errors": []
+}

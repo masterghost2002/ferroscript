@@ -1,0 +1,22 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct User {\n    pub name: String,\n    pub email: Option<String>,\n}\n\npub fn contact(u: &User) -> String {\n    u.email.unwrap_or_else(|| \"no email\".to_string())\n}\n\nfn main() {\n    println!(\"{}\", contact(&User { name: \"a\".to_string(), email: None }));\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3
+ ],
+ "errors": []
+}

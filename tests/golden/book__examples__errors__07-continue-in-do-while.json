@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 1,
+   "msg": "continue inside do/while isn't supported. Use while (true)."
+  }
+ ]
+}

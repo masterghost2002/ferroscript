@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 10,
+   "msg": "\"u\" is only borrowed here, but this place needs to own it. Use clone(u)."
+  }
+ ]
+}

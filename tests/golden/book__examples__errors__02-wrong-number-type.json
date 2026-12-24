@@ -1,0 +1,16 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn half(n: i32) -> f64 {\n    n / 2\n}\n\nfn main() {\n    println!(\"{}\", half(7));\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  2,
+  2,
+  2,
+  2,
+  4,
+  4,
+  4
+ ],
+ "errors": []
+}

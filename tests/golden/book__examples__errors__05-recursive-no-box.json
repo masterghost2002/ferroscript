@@ -1,0 +1,18 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub enum Expr {\n    Num { value: i64 },\n    Add { left: Expr, right: Expr },\n}\n\nfn main() {\n    let e: Expr = Expr::Num { value: 1 };\n}\n",
+ "map": [
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2
+ ],
+ "errors": []
+}

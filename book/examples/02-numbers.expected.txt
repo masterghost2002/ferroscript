@@ -1,0 +1,5 @@
+each gets 3 left over 1
+exact share 3.5
+total 11.80
+big 1099511627776 root 4 max 10
+score 255

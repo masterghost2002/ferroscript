@@ -1,0 +1,16 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\nfn main() {\n    let mut total: i32 = 0;\n    for x in vec![4.0, 7.0, 10.0].iter().copied() {\n        total += x;\n    }\n    println!(\"{}\", total);\n}\n",
+ "map": [
+  0,
+  0,
+  0,
+  1,
+  2,
+  3,
+  3,
+  5,
+  5,
+  5
+ ],
+ "errors": []
+}

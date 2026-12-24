@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 6,
+   "col": 10,
+   "msg": "\"Shape\" can be many different types, so Rust needs a pointer here. Use Box<Shape>."
+  }
+ ]
+}
