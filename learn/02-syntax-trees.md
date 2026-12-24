@@ -84,8 +84,8 @@ It prints every node with its kind, its text, and `pos` / `start` / `end`. Look 
 
 ## Exercises
 
-1. **Friendly kind names in errors (real issue).** `debugger;` gives *This isn't supported yet: LastStatement.* The name comes from `K[n.kind]` in `src/emit/statements.ts` (and `K[e.kind]` in `src/emit/expressions.ts`). Write a helper in `src/util/ast.ts` that maps each kind number to the **first** name in `Object.entries(ts.SyntaxKind)` (that's the real one, the markers come later), and use it in both places.
-   *Check:* `show` on a file with `debugger;` says `DebuggerStatement`. Run `pnpm test`: no snapshot should change.
+1. **Solved: friendly kind names in errors.** `debugger;` used to give *This isn't supported yet: LastStatement.* because `ts.SyntaxKind[kind]` returns the *last* name for a number, and markers like `LastStatement` share numbers with real kinds. Before you look at the fix, write down how you would get the *first* name. Then compare with `syntaxKindName` in `src/util/ast.ts` (`git show 94762f6 -- src/util/ast.ts`).
+   *Think about:* why can the fix trust the order of `Object.entries(ts.SyntaxKind)`? (Hint: how does TypeScript compile an `enum` to JavaScript, and in what order do object keys come back?)
 
 2. **Real bug: sorting by text** (book bug 10). `ps.sort((a, b) => a.name < b.name ? -1 : 1)` is rejected with *Write the sort like (a, b) => a.age - b.age*. Look at `sortCall` in `src/emit/stdlib.ts`. It only accepts one tree shape: an arrow whose body is a `BinaryExpression` with a `MinusToken`. Teach it a second shape: a `ConditionalExpression` whose condition is `left < right`, with `-1 : 1`. Both sort ascending, so it can print the same `sort_by(|a, b| a.name.partial_cmp(&b.name).unwrap())`. Use the experiment to see the tree you need to match.
    *Check:* the program prints the list sorted by name. Add it to `tests/fixtures/` with a `.expected.txt`. This is a real contribution.

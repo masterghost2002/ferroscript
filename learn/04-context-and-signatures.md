@@ -11,7 +11,7 @@ In TypeScript, `"hi"` is `"hi"` wherever you put it. In Rust the same literal pr
 
 ## getContextualType: what does this spot expect?
 
-`checker.getContextualType(expr)` returns the type the surroundings expect for `expr`: the annotation in `const n: u8 = 5`, the parameter type in `f(5)`, the field type in `{ age: 5 }`. Parentheses have no contextual type of their own, so we climb past them first (`src/emit/value-state.ts:80`):
+`checker.getContextualType(expr)` returns the type the surroundings expect for `expr`: the annotation in `const n: u8 = 5`, the parameter type in `f(5)`, the field type in `{ age: 5 }`. Parentheses have no contextual type of their own, so we climb past them first (`src/emit/value-state.ts:93`):
 
 ```ts
 let p = e.parent;
@@ -35,7 +35,7 @@ if (isNullable(slot)) {
 
 ## getResolvedSignature: which function, which parameters?
 
-For a call, `checker.getResolvedSignature(call)` gives the `ts.Signature` TypeScript picked, with the right overload chosen and generics inferred. Its `parameters` are symbols. `checker.getTypeOfSymbolAtLocation(param, call)` gives a parameter's type *at this call*, with the generics filled in. For `xs.push(x)` on an `i32[]`, that's `i32`, not `T`. Arguments are fitted to those types (`src/emit/calls.ts:173`):
+For a call, `checker.getResolvedSignature(call)` gives the `ts.Signature` TypeScript picked, with the right overload chosen and generics inferred. Its `parameters` are symbols. `checker.getTypeOfSymbolAtLocation(param, call)` gives a parameter's type *at this call*, with the generics filled in. For `xs.push(x)` on an `i32[]`, that's `i32`, not `T`. Arguments are fitted to those types (`src/emit/calls.ts:179`):
 
 ```ts
 const param = signature!.parameters[i];
@@ -70,16 +70,16 @@ For each literal in `learn/experiments/programs/marks.ts` it prints its own type
 
 ## Exercises
 
-1. **Real bug: `?.` calls skip the std mapping** (book bug 7). `u.email?.toUpperCase()` prints `it.to_upper_case()`, which doesn't exist in Rust. The `?.` branch in `methodCall` (`src/emit/calls.ts:112`) prints `snake(method)` itself, so prelude methods never reach `emitStdMethod`, where `toUpperCase` becomes `to_uppercase`. *Hint:* when the method isn't the user's (`isUserDeclaration`), build the call with `emitStdMethod`. It computes its receiver with `receiver(cx, obj)`; let it take the receiver text as an optional parameter, and pass `"it"`.
-   *Check:* `console.log(u.email?.toUpperCase())` with `email: "a@b"` prints `Some("A@B")`. Add it to `tests/fixtures/`. This is a real contribution.
+1. **Solved: `?.` calls skip the std mapping** (book bug 7). `u.email?.toUpperCase()` used to print `it.to_upper_case()`, which doesn't exist in Rust: the `?.` branch in `methodCall` printed `snake(method)` itself, so prelude methods never reached `emitStdMethod`. Sketch your fix first. Then compare: `git show 94762f6 -- src/emit/calls.ts src/emit/stdlib.ts`.
+   *Think about:* `emitStdMethod` now takes the receiver text as an optional last parameter (`"it"` inside the closure). Why is the *text* passed in, while the *type* is still read from `obj`?
 
-2. **Real bug: an enum value printed with `{}`** (book bug 3).
+2. **Solved: an enum value printed with `{}`** (book bug 3).
    ```ts
    type Direction = "north" | "south";
    const d: Direction = "north";
    console.log(d);
    ```
-   rustc says *`Direction` doesn't implement `std::fmt::Display`*. `hole()` in `src/emit/format.ts` uses `typeOf` for plain variables, and TS has narrowed `d` to the literal `"north"`. That's not an enum any more, just text. *Hint:* also check `literalEnumOf(cx, declaredType(cx, e))`. Don't switch to `declaredType` everywhere, though: after `if (x !== null)` the narrowed type is the right one.
-   *Check:* `run` prints `North`, and `pnpm test` still passes. This is a real contribution.
+   rustc used to say *`Direction` doesn't implement `std::fmt::Display`*. `hole()` in `src/emit/format.ts` reads `typeOf` for plain variables, and TS had narrowed `d` to the literal `"north"`, which is just text. The fix checks `literalEnumOf(cx, declaredType(cx, e))` first (`git show 94762f6 -- src/emit/format.ts`).
+   *Think about:* why not use `declaredType` for everything in `hole()`? (What does a variable look like after `if (x !== null)`?)
 
 3. **Explore.** In the experiment, print `checker.getContextualType` for the arguments of `console.log(u.name)`. It's `any`, because the prelude declares `log(...a: any[])`. An `any` slot tells `coerce` nothing (see its first line). So why does `console.log` still print correctly? Follow `console` in `methodCall` (`src/emit/calls.ts`): its arguments never reach `coerce`. Which function decides how each one is printed instead?
