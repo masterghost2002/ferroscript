@@ -15,5 +15,5 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "tests/*.test.ts", "tests/helpers/**/*.ts"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "learn/experiments/*.ts", "tests/*.test.ts", "tests/helpers/**/*.ts"]
 }
