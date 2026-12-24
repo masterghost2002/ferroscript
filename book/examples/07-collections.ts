@@ -17,6 +17,8 @@ function main() {
   const names = items.map(i => clone(i.name));
   const cheap = items.filter(i => i.price < 5);
   console.log(names, cheap.length, items.reduce((s, i) => s + i.price, 0));
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  console.log(items.map(i => clone(i.name)));
 
   const stock = new Map<string, i32>();
   stock.set("apple", 3);

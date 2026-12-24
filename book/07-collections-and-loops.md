@@ -12,7 +12,7 @@ Arrays, `Map` and `Set` work much like in TypeScript. An array becomes a Rust `V
 | `xs.map(f)`, `filter(f)`, `reduce(f, start)` | `iter().map(f)`, `filter`, `fold` |
 | `xs.find(f)`, `xs.indexOf(x)`, `xs.get(i)` | an `Option` instead of `undefined` or `-1` |
 | `xs.some(f)`, `xs.every(f)` | `any`, `all` |
-| `xs.sort()`, `xs.sort((a, b) => a.price - b.price)` | `sort()`, `sort_by(...)` |
+| `xs.sort()`, `xs.sort((a, b) => a.price - b.price)`, `xs.sort((a, b) => a.name.localeCompare(b.name))` | `sort()`, `sort_by(...)` |
 | `xs.slice(1, 3)`, `[...xs, 9]`, `xs.join("-")` | a new `Vec`, a new `Vec`, a `String` |
 | `new Map<K, V>()` | `HashMap<K, V>` |
 | `m.get(k)`, `m.set(k, v)`, `m.has(k)`, `m.delete(k)`, `m.size` | `get` (an `Option`), `insert`, `contains_key`, `remove`, `len()` |
@@ -37,6 +37,7 @@ const total = nums.reduce((sum, n) => sum + n, 0);
 
 items.sort((a, b) => a.price - b.price);
 const names = items.map(i => clone(i.name));
+items.sort((a, b) => a.name.localeCompare(b.name));
 
 const stock = new Map<string, i32>();
 stock.set("apple", 3);
@@ -54,6 +55,7 @@ let total = nums.iter().copied().fold(0_i32, |sum, n| sum + n);
 
 items.sort_by(|a, b| a.price.partial_cmp(&b.price).unwrap());
 let names = items.iter().map(|i| i.name.clone()).collect::<Vec<_>>();
+items.sort_by(|a, b| a.name.cmp(&b.name));
 
 let mut stock = std::collections::HashMap::<String, i32>::new();
 stock.insert("apple".to_string(), 3);
@@ -198,12 +200,12 @@ items.sort((a, b) => a.name < b.name ? -1 : 1);
 ```
 
 ```
-error: Write the sort like (a, b) => a.age - b.age
+error: Write the sort like (a, b) => a.age - b.age, or (a, b) => a.name.localeCompare(b.name) for text.
   errors/07-sort-by-text.ts:3:12
     3 | items.sort((a, b) => a.name < b.name ? -1 : 1);
 ```
 
-Only the `a.x - b.x` form works, so you can sort objects by a number field. A plain `string[]` sorts with `sort()`. To sort objects by a text field, write a small Rust function (chapter 9 shows exactly this).
+A comparator compares one field of `a` with the same field of `b`: `a.x - b.x` for numbers, `a.x.localeCompare(b.x)` for text. Swap `a` and `b` to sort the other way. A plain `string[]` sorts with `sort()`. Text sorts by character code, not by language rules like JavaScript's `localeCompare`, so `"Zoe"` comes before `"adam"`.
 
 **`++` inside an expression** ([`errors/07-plus-plus-in-expression.ts`](examples/errors/07-plus-plus-in-expression.ts)):
 

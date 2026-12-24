@@ -112,6 +112,8 @@ interface String {
   replaceAll(a: str, b: str): string; chars(): char[]; isEmpty(): boolean; toString(): string;
   /** `s.padStart(4, "0")` → `format!("{:0>4}", s)`. The width must be a number literal. */
   padStart(width: usize, fill?: char): string; padEnd(width: usize, fill?: char): string;
+  /** For sort comparators: `(a, b) => a.name.localeCompare(b.name)` → `sort_by(|a, b| a.name.cmp(&b.name))`. */
+  localeCompare(other: str): i32;
 }
 /** `n.toString(16)` → `format!("{:x}", n)` (2 → `{:b}`, 8 → `{:o}`). `n.toFixed(2)` → `format!("{:.2}", n)`. */
 interface Number { toString(radix?: 2 | 8 | 10 | 16): string; toFixed(n: usize): string }

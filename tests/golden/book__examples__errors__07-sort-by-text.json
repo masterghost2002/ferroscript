@@ -3,7 +3,7 @@
   {
    "line": 3,
    "col": 12,
-   "msg": "Write the sort like (a, b) => a.age - b.age"
+   "msg": "Write the sort like (a, b) => a.age - b.age, or (a, b) => a.name.localeCompare(b.name) for text."
   }
  ]
 }
