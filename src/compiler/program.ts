@@ -27,6 +27,9 @@ const COMPILER_OPTIONS: ts.CompilerOptions = {
   ignoreDeprecations: "5.0",
   types: [],
   moduleDetection: ts.ModuleDetectionKind.Force,
+  // NestJS-style decorators (@Tuple, @Derive). The newer standard decorators need types
+  // from JavaScript's library, which the prelude replaces.
+  experimentalDecorators: true,
 };
 
 /**

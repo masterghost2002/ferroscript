@@ -132,10 +132,37 @@ function taggedEnum(node: ts.TypeAliasDeclaration, members: readonly ts.TypeLite
   return result;
 }
 
-/** Extra Rust derives the user asked for with a JSDoc tag: `/** @derive Copy, Default *\/`. */
-export function derivesFromJsDoc(node: ts.Node): string[] {
-  return ts
+/**
+ * Extra Rust derives the user asked for: `@Derive(Copy, PartialOrd)` on a class, or the JSDoc
+ * tag `/** @derive Copy *\/` (interfaces and type aliases can't have decorators).
+ */
+export function requestedDerives(node: ts.Node): string[] {
+  const fromJsDoc = ts
     .getJSDocTags(node)
     .filter((t) => t.tagName.text === "derive")
     .flatMap((t) => (typeof t.comment === "string" ? t.comment : "").split(/[\s,]+/).filter(Boolean));
+  const fromDecorator = decoratorsOf(node)
+    .filter((d) => d.name === "Derive")
+    .flatMap((d) => d.args.map((a) => a.getText()));
+  return [...fromJsDoc, ...fromDecorator];
+}
+
+/**
+ * The decorators on a node: `@Tuple` → { name: "Tuple", args: [] },
+ * `@Derive(Copy)` → { name: "Derive", args: [Copy] }. Ferroscript uses NestJS-style decorators
+ * as Rust attributes; TS API: `ts.getDecorators(node)` lists them (since TS 4.8).
+ */
+export function decoratorsOf(node: ts.Node): { decorator: ts.Decorator; name: string; args: readonly ts.Expression[] }[] {
+  const decorators = ts.canHaveDecorators(node) ? (ts.getDecorators(node) ?? []) : [];
+  return decorators.map((decorator) => {
+    const e = decorator.expression;
+    return ts.isCallExpression(e)
+      ? { decorator, name: nameText(e.expression), args: e.arguments }
+      : { decorator, name: nameText(e), args: [] };
+  });
+}
+
+/** A class marked `@Tuple`: a Rust tuple struct, whose fields have positions instead of names. */
+export function isTupleStruct(node: ts.Node): boolean {
+  return decoratorsOf(node).some((d) => d.name === "Tuple");
 }

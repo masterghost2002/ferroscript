@@ -18,7 +18,7 @@
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
-import { derivesFromJsDoc, type LiteralEnum, type StructDecl, type Variant } from "../analysis/declarations.ts";
+import { requestedDerives, type LiteralEnum, type StructDecl, type Variant } from "../analysis/declarations.ts";
 import { nameText } from "../util/ast.ts";
 
 const F = ts.TypeFlags;
@@ -199,7 +199,7 @@ export function structDeclOf(cx: Ctx, t: ts.Type): StructDecl | null {
 
 /**
  * Copy types are duplicated on assignment instead of moved (numbers, bools, chars, enums,
- * and structs marked `@derive Copy`). Using one twice is fine in Rust.
+ * and structs marked `@Derive(Copy)` / `@derive Copy`). Using one twice is fine in Rust.
  */
 export function isCopyType(cx: Ctx, t: ts.Type): boolean {
   t = nonNull(cx, t);
@@ -216,7 +216,7 @@ export function isCopyType(cx: Ctx, t: ts.Type): boolean {
     return true;
   }
   const struct = structDeclOf(cx, t);
-  return !!struct && derivesFromJsDoc(struct).includes("Copy");
+  return !!struct && requestedDerives(struct).includes("Copy");
 }
 
 /**

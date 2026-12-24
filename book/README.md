@@ -7,12 +7,12 @@ Ferroscript lets you write TypeScript and get a real, compiled Rust program. You
 1. [Getting started](01-getting-started.md): install, the `ferro` command, editor setup, how it works
 2. [Numbers and text](02-numbers-and-text.md): `i32` and friends, `as`, `string` and `str`
 3. [Ownership and borrowing](03-ownership-and-borrowing.md): moving, `Ref<T>`, `Mut<T>`, `clone()`
-4. [Structs, classes and traits](04-structs-classes-and-traits.md): interfaces, classes, generics, derives
+4. [Structs, classes and traits](04-structs-classes-and-traits.md): interfaces, classes, generics, derives, `@Tuple`, `debug()`
 5. [Enums and switch](05-enums-and-switch.md): unions become enums, `switch` becomes `match`
 6. [Option and Result](06-option-and-result.md): no `null`, no exceptions, `Try` and `match`
 7. [Collections and loops](07-collections-and-loops.md): arrays, `Map`, `Set`, text methods, every kind of loop
 8. [Closures, pointers and threads](08-closures-pointers-and-threads.md): `move`, `FnMut`, `Box`, `Rc`, `Arc`, `Mutex`, `spawn`
-9. [Escape hatch and limits](09-escape-hatch-and-limits.md): raw Rust, `@derive`, what isn't supported yet, things to know
+9. [Escape hatch and limits](09-escape-hatch-and-limits.md): raw Rust, `@Derive`, what isn't supported yet, things to know
 
 ## The examples are real
 

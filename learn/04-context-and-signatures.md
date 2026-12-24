@@ -11,7 +11,7 @@ In TypeScript, `"hi"` is `"hi"` wherever you put it. In Rust the same literal pr
 
 ## getContextualType: what does this spot expect?
 
-`checker.getContextualType(expr)` returns the type the surroundings expect for `expr`: the annotation in `const n: u8 = 5`, the parameter type in `f(5)`, the field type in `{ age: 5 }`. Parentheses have no contextual type of their own, so we climb past them first (`src/emit/value-state.ts:93`):
+`checker.getContextualType(expr)` returns the type the surroundings expect for `expr`: the annotation in `const n: u8 = 5`, the parameter type in `f(5)`, the field type in `{ age: 5 }`. Parentheses have no contextual type of their own, so we climb past them first (`src/emit/value-state.ts:119`):
 
 ```ts
 let p = e.parent;
@@ -35,7 +35,7 @@ if (isNullable(slot)) {
 
 ## getResolvedSignature: which function, which parameters?
 
-For a call, `checker.getResolvedSignature(call)` gives the `ts.Signature` TypeScript picked, with the right overload chosen and generics inferred. Its `parameters` are symbols. `checker.getTypeOfSymbolAtLocation(param, call)` gives a parameter's type *at this call*, with the generics filled in. For `xs.push(x)` on an `i32[]`, that's `i32`, not `T`. Arguments are fitted to those types (`src/emit/calls.ts:179`):
+For a call, `checker.getResolvedSignature(call)` gives the `ts.Signature` TypeScript picked, with the right overload chosen and generics inferred. Its `parameters` are symbols. `checker.getTypeOfSymbolAtLocation(param, call)` gives a parameter's type *at this call*, with the generics filled in. For `xs.push(x)` on an `i32[]`, that's `i32`, not `T`. Arguments are fitted to those types (`src/emit/calls.ts:181`):
 
 ```ts
 const param = signature!.parameters[i];
@@ -56,6 +56,8 @@ if (symbol?.valueDeclaration) {
 ```
 
 and keeps its own record of what's unpacked (`cx.unwrappedVars`, see `isOptional` in the same file). The rule of thumb: **`typeOf` is what TS knows here, `declaredType` is what the Rust variable is.** Picking the wrong one is the most common kind of bug in this compiler. Both exercises below are examples.
+
+When the two disagree and no pattern unpacked the value (`while (x !== null) use(x)`, or `x === null ? 0 : x + 1`), the compiler uses both: `isNarrowedOption` in `value-state.ts` spots exactly that case (declared nullable, narrowed non-null), and `emitRaw` in `expressions.ts` then reads the Option with `x.unwrap()`. TypeScript's own check is what makes that unwrap safe. Places that need the Option itself (`x ?? y`, `x?.y`, `x === null`) call `emitPlace` instead, which never unwraps.
 
 ## Experiment
 

@@ -1,4 +1,5 @@
-// A structure holding two numbers. TypeScript has no tuple structs, so it is a class.
+// A structure holding two numbers: a tuple struct.
+@Tuple
 class MinMax {
   constructor(public min: i64, public max: i64) {}
   toString(): string {
@@ -19,7 +20,7 @@ function main() {
 
   console.log("Compare structures:");
   console.log(`Display: ${minmax}`);
-  console.log("Debug:", minmax);
+  console.log(`Debug: ${debug(minmax)}`);
 
   const bigRange = new MinMax(-300, 300);
   const smallRange = new MinMax(-3, 3);
@@ -30,5 +31,5 @@ function main() {
 
   console.log("Compare points:");
   console.log(`Display: ${point}`);
-  console.log("Debug:", point);
+  console.log(`Debug: ${debug(point)}`);
 }

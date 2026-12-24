@@ -10,7 +10,8 @@
     "target": "ES5",
     "ignoreDeprecations": "5.0",
     "types": [],
-    "moduleDetection": "force"
+    "moduleDetection": "force",
+    "experimentalDecorators": true
   },
   "files": ["rust.d.ts"]
 }

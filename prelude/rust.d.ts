@@ -63,6 +63,24 @@ interface Clone {} interface Copy {} interface Debug {} interface Display {} int
 interface PartialEq {} interface Eq {} interface PartialOrd {} interface Ord {} interface Hash {}
 interface Send {} interface Sync {}
 
+// ---------- decorators: Rust attributes on classes (needs "experimentalDecorators") ----------
+/** A trait Rust can write for you, for `@Derive(...)`. */
+interface DerivableTrait { readonly __derive?: true }
+declare const Clone: DerivableTrait; declare const Copy: DerivableTrait; declare const Debug: DerivableTrait;
+declare const Default: DerivableTrait; declare const PartialEq: DerivableTrait; declare const Eq: DerivableTrait;
+declare const PartialOrd: DerivableTrait; declare const Ord: DerivableTrait; declare const Hash: DerivableTrait;
+/** `@Derive(Copy, PartialOrd)` → `#[derive(..., Copy, PartialOrd)]`. Interfaces use `/** @derive Copy *\/` instead. */
+declare function Derive(...traits: DerivableTrait[]): (target: Function) => void;
+/** `@Tuple class Inches { constructor(public value: i32) {} }` → `struct Inches(pub i32)`. Fields become `.0`, `.1`... */
+declare function Tuple(target: Function): void;
+declare function Tuple(): (target: Function) => void;
+
+// ---------- Debug text ----------
+/** Rust's Debug text of a value: `{:?}`, or the pretty multi-line `{:#?}` when `pretty` is true. */
+declare function debug(value: any, pretty?: boolean): string;
+/** Same as debug(): Rust's Debug text (not JSON). Any indent gives the pretty form. */
+declare const JSON: { stringify(value: any, replacer?: null, indent?: number): string };
+
 // ---------- standard library ----------
 interface Array<T> {
   readonly length: usize; [n: number]: T;

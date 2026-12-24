@@ -10,7 +10,7 @@ This module follows each kind of error from where it starts to the message on sc
 
 ## 1. TypeScript's diagnostics
 
-A `ts.Diagnostic` has a `file`, a `start` offset, a `code` and a `messageText`. We convert each one to our own small `Diagnostic` (`{ line, col, msg }`, in `src/compiler/diagnostics.ts`) right after loading (`src/compiler/program.ts:53`):
+A `ts.Diagnostic` has a `file`, a `start` offset, a `code` and a `messageText`. We convert each one to our own small `Diagnostic` (`{ line, col, msg }`, in `src/compiler/diagnostics.ts`) right after loading (`src/compiler/program.ts:56`):
 
 ```ts
 for (const d of ts.getPreEmitDiagnostics(program)) {

@@ -9,12 +9,16 @@
  * An abstract class becomes a trait. Rust has no inheritance between structs, so
  * `extends` only works with an interface or abstract class.
  *
+ * Decorators are Rust attributes: `@Tuple` makes a tuple struct (`struct Inches(pub i32)`, fields
+ * read as `.0`), and `@Derive(Copy)` adds derives (see derives.ts).
+ *
  * The constructor is the trickiest part. Rust builds a struct in one go
  * (`Self { a, b }`), while a TS constructor assigns `this.a = ...` step by step. So inside the
  * constructor each `this.field` is a local variable, and `Self { ... }` comes at the end.
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
+import { decoratorsOf, isTupleStruct } from "../analysis/declarations.ts";
 import { withScope } from "../compiler/context.ts";
 import { fail } from "../compiler/diagnostics.ts";
 import { isNumberType, rustMark, symbolOf, typeOf } from "../types/queries.ts";
@@ -41,7 +45,27 @@ export function classFields(n: ts.ClassDeclaration): ClassField[] {
   return [...parameterProperties, ...properties];
 }
 
+/** In a `@Tuple` class, a field's position (`.0`, `.1`); undefined for any other field. */
+export function tupleFieldIndex(decl: ts.Node | undefined): number | undefined {
+  if (!decl || !(ts.isPropertyDeclaration(decl) || ts.isParameter(decl))) return undefined;
+  const owner = ts.isParameter(decl) ? decl.parent.parent : decl.parent; // a parameter property sits in the constructor
+  if (!owner || !ts.isClassDeclaration(owner) || !isTupleStruct(owner)) return undefined;
+  const index = classFields(owner).indexOf(decl);
+  return index >= 0 ? index : undefined;
+}
+
+/** Only our own decorators mean something in Rust, and only on the class itself. */
+function checkDecorators(n: ts.ClassDeclaration): void {
+  for (const d of decoratorsOf(n)) {
+    if (d.name !== "Tuple" && d.name !== "Derive") fail(d.decorator, `@${d.name} isn't supported. Ferroscript knows @Tuple and @Derive(...).`);
+  }
+  for (const member of n.members) {
+    for (const d of decoratorsOf(member)) fail(d.decorator, "Decorators only work on a class, not on its members.");
+  }
+}
+
 export function emitClass(cx: Ctx, n: ts.ClassDeclaration): string {
+  checkDecorators(n);
   const at = lineMarker(cx, n);
   const name = nameText(n.name);
   const generics = genericParams(cx, n);
@@ -146,7 +170,8 @@ function emitConstructor(cx: Ctx, n: ts.ClassDeclaration, ctor: ts.ConstructorDe
     for (const f of fields) if (f.questionToken && !ready.has(nameText(f.name))) body += `let ${snake(nameText(f.name))} = None;\n`;
 
     const names = fields.map((f) => snake(nameText(f.name)));
-    return `${lineMarker(cx, ctor ?? n)}pub fn new(${params.join(", ")}) -> Self {\n${body}Self { ${names.join(", ")} }\n}\n\n`;
+    const build = isTupleStruct(n) ? `Self(${names.join(", ")})` : `Self { ${names.join(", ")} }`;
+    return `${lineMarker(cx, ctor ?? n)}pub fn new(${params.join(", ")}) -> Self {\n${body}${build}\n}\n\n`;
   });
 }
 

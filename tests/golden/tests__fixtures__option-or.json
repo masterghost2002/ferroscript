@@ -1,0 +1,18 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub fn find(name: &str) -> Option<i32> {\n    if name == \"ten\" { Some(10) } else { None }\n}\n\npub fn main() {\n    let none = find(\"x\");\n    let ten = find(\"ten\");\n    println!(\"{:?} {:?} {}\", none.or(ten), none.or_else(|| find(\"y\")), (none.or(ten)).unwrap_or(0));\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  3,
+  3,
+  3,
+  6,
+  7,
+  8,
+  9,
+  9,
+  9
+ ],
+ "errors": []
+}
