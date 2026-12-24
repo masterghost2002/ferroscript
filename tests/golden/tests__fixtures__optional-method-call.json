@@ -1,0 +1,21 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\n#[derive(Debug, Clone, PartialEq, Eq, Hash)]\npub struct Contact {\n    pub name: String,\n    pub email: Option<String>,\n}\n\npub fn main() {\n    let asha: Contact = Contact { name: \"Asha\".to_string(), email: Some(\"asha@example.com\".to_string()) };\n    let ravi: Contact = Contact { name: \"Ravi\".to_string(), email: None };\n    println!(\"{:?} {:?}\", asha.email.as_ref().map(|it| it.to_uppercase()), ravi.email.as_ref().map(|it| it.to_uppercase()));\n    println!(\"{:?}\", asha.email.as_ref().map(|it| it.starts_with(\"asha\")));\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  2,
+  2,
+  2,
+  2,
+  2,
+  4,
+  5,
+  6,
+  7,
+  8,
+  8,
+  8
+ ],
+ "errors": []
+}

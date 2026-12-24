@@ -20,7 +20,7 @@
   "chapter": "hello",
   "source": "src/hello/print/print_display.md#2",
   "status": "wrong-output",
-  "reason": "line 3: expected \"Debug: MinMax(0, 14)\", got \"Debug: (0, 14)\"",
+  "reason": "line 3: got \"Debug: (0, 14)\", want \"Debug: MinMax(0, 14)\"",
   "feature": "debug-format",
   "also": [
    "tuple-struct"
@@ -104,7 +104,7 @@
   "chapter": "variable_bindings",
   "source": "src/variable_bindings.md",
   "status": "rustc-error",
-  "reason": "port.ts:4: mismatched types (expected `()`, found `Option<_>`)",
+  "reason": "port.ts:4: mismatched types",
   "feature": "unit-value"
  },
  {
@@ -152,7 +152,7 @@
   "chapter": "flow_control",
   "source": "src/flow_control/if_else.md",
   "status": "ts-error",
-  "reason": "port.ts:5:5: Cannot find name 'process'.",
+  "reason": "port.ts:5:5: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.",
   "feature": "print-no-newline"
  },
  {
@@ -200,7 +200,7 @@
   "chapter": "flow_control",
   "source": "src/flow_control/match/destructuring/destructure_slice.md",
   "status": "rustc-error",
-  "reason": "port.ts:5: mismatched types (expected `Vec<i32>`, found `(_, _, _)`)",
+  "reason": "port.ts:5: mismatched types",
   "feature": "array-rest-destructure"
  },
  {
@@ -224,7 +224,7 @@
   "chapter": "flow_control",
   "source": "src/flow_control/while_let.md#2",
   "status": "ferro-error",
-  "reason": "port.ts:7:9: \"optional\" may be empty. Rust needs a check on its own: if (optional !== null) { ... } on a plain variable, or use optional! if you are sure.",
+  "reason": "port.ts:7: \"optional\" may be empty. Rust needs a check on its own: if (optional !== null) { ... } on a plain variable, or use optional! if you are sure.",
   "feature": "option-narrowing"
  },
  {
@@ -239,9 +239,9 @@
   "id": "fn/methods",
   "chapter": "fn",
   "source": "src/fn/methods.md",
-  "status": "rustc-error",
-  "reason": "port.ts:63: mismatched types (expected `i32`, found `Box<{integer}>`)",
-  "feature": "explicit-box-new"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "fn/closure_capture",
@@ -256,7 +256,7 @@
   "chapter": "fn",
   "source": "src/fn/closures/input_parameters.md",
   "status": "rustc-error",
-  "reason": "port.ts:17: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce` (this closure implements `FnOnce`, not `Fn`)",
+  "reason": "port.ts:17: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce`",
   "feature": "fn-once"
  },
  {
@@ -264,7 +264,7 @@
   "chapter": "fn",
   "source": "src/fn/closures/output_parameters.md",
   "status": "rustc-error",
-  "reason": "port.ts:3: mismatched types (expected `Box<dyn Fn()>`, found closure)",
+  "reason": "port.ts:3: mismatched types",
   "feature": "closure-return",
   "also": [
    "fnmut-binding"
@@ -307,7 +307,7 @@
   "chapter": "generics",
   "source": "src/generics/bounds/testcase_empty.md",
   "status": "ferro-error",
-  "reason": "port.ts:5:27: Rust has no class inheritance. Make \"Red\" an interface or abstract class, or keep it as a field.",
+  "reason": "port.ts:5: Rust has no class inheritance. Make \"Red\" an interface or abstract class, or keep it as a field.",
   "feature": "marker-trait"
  },
  {
@@ -342,7 +342,7 @@
   "chapter": "scope",
   "source": "src/scope/raii.md#2",
   "status": "ts-error",
-  "reason": "Cannot find global type 'Disposable'.",
+  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
   "feature": "drop-trait"
  },
  {
@@ -350,7 +350,7 @@
   "chapter": "scope",
   "source": "src/scope/move/mut.md",
   "status": "rustc-error",
-  "reason": "port.ts:15: mismatched types (expected `Box<{integer}>`, found integer)",
+  "reason": "port.ts:15: mismatched types",
   "feature": "box-deref-assign"
  },
  {
@@ -358,7 +358,7 @@
   "chapter": "scope",
   "source": "src/scope/move/partial_move.md",
   "status": "rustc-error",
-  "reason": "port.ts:7: mismatched types (expected `u8`, found `Box<{integer}>`)",
+  "reason": "port.ts:23: borrow of moved value: `person.age`",
   "feature": "explicit-box-new",
   "also": [
    "ref-pattern"
@@ -377,7 +377,7 @@
   "chapter": "scope",
   "source": "src/scope/lifetime/fn.md",
   "status": "rustc-error",
-  "reason": "port.ts:17: missing lifetime specifier (expected named lifetime parameter)",
+  "reason": "port.ts:17: missing lifetime specifier",
   "feature": "lifetimes"
  },
  {
@@ -385,7 +385,7 @@
   "chapter": "scope",
   "source": "src/scope/lifetime/struct.md",
   "status": "rustc-error",
-  "reason": "port.ts:3: missing lifetime specifier (expected named lifetime parameter)",
+  "reason": "port.ts:3: missing lifetime specifier",
   "feature": "lifetimes",
   "also": [
    "tuple-struct",
@@ -405,7 +405,7 @@
   "chapter": "trait",
   "source": "src/trait/derive.md",
   "status": "wrong-output",
-  "reason": "line 1: expected \"One foot equals Inches(12)\", got \"One foot equals Inches { value: 12 }\"",
+  "reason": "line 1: got \"One foot equals Inches { value: 12 }\", want \"One foot equals Inches(12)\"",
   "feature": "tuple-struct"
  },
  {
@@ -429,7 +429,7 @@
   "chapter": "trait",
   "source": "src/trait/drop.md#1",
   "status": "ts-error",
-  "reason": "Cannot find global type 'Disposable'.",
+  "reason": "port.ts:0:0: Cannot find global type 'Disposable'.",
   "feature": "drop-trait"
  },
  {
@@ -437,7 +437,7 @@
   "chapter": "trait",
   "source": "src/trait/iter.md",
   "status": "ts-error",
-  "reason": "Cannot find global type 'IterableIterator'.",
+  "reason": "port.ts:0:0: Cannot find global type 'IterableIterator'.",
   "feature": "iterator-trait"
  },
  {
@@ -445,7 +445,7 @@
   "chapter": "trait",
   "source": "src/trait/supertraits.md",
   "status": "rustc-error",
-  "reason": "port.ts:25: the trait bound `CSStudent: Student` is not satisfied (unsatisfied trait bound)",
+  "reason": "port.ts:25: the trait bound `CSStudent: Student` is not satisfied",
   "feature": "supertrait-impl"
  },
  {
@@ -453,7 +453,7 @@
   "chapter": "error",
   "source": "src/error/option_unwrap/map.md",
   "status": "ferro-error",
-  "reason": "port.ts:33:47: \"chopped\" may be empty. Check it first with if (chopped !== null), or use ?. or !",
+  "reason": "port.ts:33: \"chopped\" may be empty. Check it first with if (chopped !== null), or use ?. or !",
   "feature": "option-narrowing",
   "also": [
    "tuple-struct"
@@ -464,7 +464,7 @@
   "chapter": "error",
   "source": "src/error/option_unwrap/and_then.md",
   "status": "ferro-error",
-  "reason": "port.ts:27:55: \"withRecipe\" may be empty. Rust needs a check on its own: if (withRecipe !== null) { ... } on a plain variable, or use withRecipe! if you are sure.",
+  "reason": "port.ts:27: \"withRecipe\" may be empty. Rust needs a check on its own: if (withRecipe !== null) { ... } on a plain variable, or use withRecipe! if you are sure.",
   "feature": "option-narrowing"
  },
  {
@@ -472,7 +472,7 @@
   "chapter": "error",
   "source": "src/error/option_unwrap/defaults.md#1",
   "status": "ferro-error",
-  "reason": "port.ts:8:52: \"apple\" may be empty. Rust needs a check on its own: if (apple !== null) { ... } on a plain variable, or use apple! if you are sure.",
+  "reason": "port.ts:8: \"apple\" may be empty. Rust needs a check on its own: if (apple !== null) { ... } on a plain variable, or use apple! if you are sure.",
   "feature": "option-or"
  },
  {
@@ -488,23 +488,23 @@
   "chapter": "error",
   "source": "src/error/multiple_error_types/option_result.md#2",
   "status": "wrong-output",
-  "reason": "line 3: expected \"The first doubled is Err(ParseIntError { kind: InvalidDigit })\", got \"The first doubled is Err(\\\"invalid digit found in string\\\")\"",
+  "reason": "line 3: got \"The first doubled is Err(\\\"invalid digit found in string\\\")\", want \"The first doubled is Err(ParseIntError { kind: InvalidDigit })\"",
   "feature": "parse-int-error"
  },
  {
   "id": "error/define_error_type",
   "chapter": "error",
   "source": "src/error/multiple_error_types/define_error_type.md",
-  "status": "wrong-output",
-  "reason": "runtime panic: invalid first item to double",
-  "feature": "result-alias"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "error/wrap_error",
   "chapter": "error",
   "source": "src/error/multiple_error_types/wrap_error.md",
   "status": "ferro-error",
-  "reason": "port.ts:22:11: Say what type this object is, like const p: Point = { ... }",
+  "reason": "port.ts:27: Give this object a named type (an interface).",
   "feature": "result-alias",
   "also": [
    "match-arm-typing",

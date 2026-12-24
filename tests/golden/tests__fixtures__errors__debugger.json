@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 2,
+   "col": 1,
+   "msg": "This isn't supported yet: DebuggerStatement."
+  }
+ ]
+}

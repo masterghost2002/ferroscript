@@ -108,13 +108,16 @@ function methodCall(cx: Ctx, e: ts.CallExpression, callee: ts.PropertyAccessExpr
     return `${wrapper}::${snake(method)}(${isBorrowed(cx, args[0]) ? "" : "&"}${emitRaw(cx, args[0])})`;
   }
 
-  // user?.greet() → user.as_ref().map(|it| it.greet())
+  const decl = declarationOf(cx, callee.name);
+
+  // user?.greet() → user.as_ref().map(|it| it.greet()). Inside the closure `it` is the value,
+  // so built-in methods still get their Rust names: email?.toUpperCase() → it.to_uppercase().
   if (e.questionDotToken || callee.questionDotToken) {
     const returns = cx.checker.getReturnTypeOfSignature(cx.checker.getResolvedSignature(e)!);
-    return `${receiver(cx, obj)}.as_ref().${isNullable(nonNull(cx, returns)) ? "and_then" : "map"}(|it| it.${snake(method)}(${emitArgs(cx, e)}))`;
+    const target = receiver(cx, obj);
+    const call = isUserDeclaration(cx, decl) ? `it.${snake(method)}(${emitArgs(cx, e)})` : emitStdMethod(cx, e, obj, method, args, "it");
+    return `${target}.as_ref().${isNullable(nonNull(cx, returns)) ? "and_then" : "map"}(|it| ${call})`;
   }
-
-  const decl = declarationOf(cx, callee.name);
   if (isUserDeclaration(cx, decl)) {
     const owner = ts.isIdentifier(obj) ? declarationOf(cx, obj) : undefined;
     if (owner && isUserDeclaration(cx, owner) && ts.isClassDeclaration(owner)) return `${obj.getText(cx.file)}::${snake(method)}(${emitArgs(cx, e)})`; // static
@@ -154,7 +157,10 @@ function innerSlot(cx: Ctx, outer: ts.Type | undefined, x: ts.Expression): ts.Ty
   const parts = typeParts(nonNull(cx, outer)).filter((p) => !(p.symbol?.name === "__type" && !isUserDeclaration(cx, p.symbol.declarations?.[0])));
   const cell = parts.find((p) => ["RefCell", "Mutex"].includes(p.symbol?.name) && !isUserDeclaration(cx, p.symbol.declarations?.[0]));
   if (cell && !hasMarker(cx, outer, "__rc") && !hasMarker(cx, outer, "__arc")) return cx.checker.getTypeArguments(cell as ts.TypeReference)[0];
-  return isNumberType(cx, outer) ? outer : parts[0];
+  if (!isNumberType(cx, outer)) return parts[0];
+  // A number keeps its `__rs` mark (i32...), but inside Box.new the `__box` mark must go,
+  // or coerce() would box the value a second time: Box<i32> → i32.
+  return hasMarker(cx, outer, "__box") ? (outer.aliasTypeArguments?.[0] ?? outer) : outer;
 }
 
 /**

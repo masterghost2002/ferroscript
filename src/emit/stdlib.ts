@@ -25,15 +25,16 @@ import { addBorrowed, argumentFor, borrowedArg, callbackClosure, emitArgs } from
 import { borrowedText, ownedText, parenthesize, receiver } from "./coerce.ts";
 import { emitArrow, emitExpr, emitRaw } from "./expressions.ts";
 
+/** `target` is the printed receiver; it is `it` inside the closure of an `obj?.method()` call. */
 export function emitStdMethod(
   cx: Ctx,
   e: ts.CallExpression,
   obj: ts.Expression,
   method: string,
   args: ts.NodeArray<ts.Expression>,
+  target = receiver(cx, obj),
 ): string {
   const t = typeOf(cx, obj);
-  const target = receiver(cx, obj);
 
   if (isPreludeType(cx, t, "RefCell") || isPreludeType(cx, t, "Mutex") || isPreludeType(cx, t, "JoinHandle")) {
     const call = `${target}.${snake(method)}(${emitArgs(cx, e)})`;

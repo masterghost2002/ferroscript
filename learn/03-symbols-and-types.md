@@ -89,13 +89,13 @@ It loads `learn/experiments/programs/marks.ts` and prints, per variable, the dec
 
 ## Exercises
 
-1. **Real bug: `??` on a narrowed variable** (book bug 5).
+1. **Solved: `??` on a narrowed variable** (book bug 5).
    ```ts
    let first: Option<i32> = null;
    console.log(first ?? 5);
    ```
-   This fails in rustc: the 5 is printed as `5.0`. TS narrows `first` to `null` right after the assignment, so `typeOf` has no `__rs` mark, and `variableKind` in `number-kinds.ts` gives up because the variable has a written type. *Hint:* in `variableKind`, also try the **declared** type: `rustMark(cx, cx.checker.getTypeOfSymbol(symbol))`.
-   *Check:* `run` prints `5`, and `pnpm test` still passes. Add the program to `tests/fixtures/`. This is a real contribution.
+   This used to fail in rustc: the 5 was printed as `5.0`. TS narrows `first` to `null` right after the assignment, so `typeOf` has no `__rs` mark. Before you look, decide where you'd fix it: in `variableKind` (`src/types/number-kinds.ts`), or at the `??` itself. Then read the real fix: `git show 94762f6 -- src/emit/operators.ts` (`nullishDefault`).
+   *Think about:* the fix went into `nullishDefault` and uses the **declared** type for both the number kind *and* the fallback's slot. Why wasn't fixing `variableKind` enough? (Try `let name: Option<string> = null; name ?? "anonymous"` on the commit before.)
 
 2. **A friendlier error for `-` on unsigned numbers.** `const a: u32 = 5; console.log(-a)` reaches rustc and fails with *cannot apply unary operator `-` to type `u32`*. Catch it earlier: in `prefixExpr` (`src/emit/expressions.ts`), when the operand's `rustMark` starts with `u`, call `fail(e, "...")` with a message a TS developer understands.
    *Check:* `show` prints your message with the right line and column.

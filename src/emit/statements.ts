@@ -14,10 +14,10 @@ import { CompileError, fail, internalErrorMessage } from "../compiler/diagnostic
 import { MUTATING_METHODS } from "../types/prelude.ts";
 import { numberKind, numberLiteral } from "../types/number-kinds.ts";
 import {
-  declarationOf, hasMarker, isBorrowType, isNullable, isNumberType, isPlainValue, isTextType, literalEnumOf, rustMark,
-  symbolOf, typeOf,
+  declarationOf, hasMarker, isBorrowType, isNullable, isNumberType, isPlainValue, isPreludeType, isTextType, literalEnumOf,
+  rustMark, symbolOf, typeArguments, typeOf,
 } from "../types/queries.ts";
-import { contains, enclosingFunction, isAssignment, isIncrementOrDecrement, rootOf, skipParens } from "../util/ast.ts";
+import { contains, enclosingFunction, isAssignment, isIncrementOrDecrement, rootOf, skipParens, syntaxKindName } from "../util/ast.ts";
 import { addBorrowed } from "./calls.ts";
 import { emitClass } from "./classes.ts";
 import { coerce, ownedText, borrowedText } from "./coerce.ts";
@@ -82,7 +82,7 @@ function statement(cx: Ctx, n: ts.Statement, isLast: boolean): string {
   if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n) || ts.isEnumDeclaration(n)) return emitTypeDeclaration(cx, n);
   if (ts.isEmptyStatement(n)) return "";
   if (ts.isTryStatement(n)) fail(n, "Rust has no try/catch. Return a Result, then use Try(...) or match(...).");
-  fail(n, `This isn't supported yet: ${K[n.kind]}.`);
+  fail(n, `This isn't supported yet: ${syntaxKindName(n.kind)}.`);
 }
 
 /** `return x`. The last statement of a body drops the `return` keyword: Rust returns the last value. */
@@ -98,13 +98,17 @@ function returnStatement(cx: Ctx, n: ts.ReturnStatement, isLast: boolean): strin
   return isLast && value ? value : `return${value ? " " + value : ""};`;
 }
 
-/** `throw e` → `return Err(e)` in a function returning Result, else a `panic!`. */
+/**
+ * `throw e` → `return Err(e)` in a function returning Result, else a `panic!`.
+ * We ask the checker for the return type, so aliases like `type Checked<T> = Result<T, string>` count.
+ */
 function throwStatement(cx: Ctx, n: ts.ThrowStatement): string {
   let error = skipParens(n.expression);
   if (ts.isNewExpression(error) && error.expression.getText(cx.file) === "Error") error = skipParens(error.arguments![0]); // new Error(msg) → msg
   const returnType = functionReturnType(cx);
-  if (returnType && ts.isTypeReferenceNode(returnType) && returnType.typeName.getText(cx.file) === "Result") {
-    return `return Err(${coerce(cx, error, typeOf(cx, returnType.typeArguments![1]))});`;
+  const resolved = returnType && typeOf(cx, returnType);
+  if (resolved && isPreludeType(cx, resolved, "Result")) {
+    return `return Err(${coerce(cx, error, typeArguments(cx, resolved)[1])});`;
   }
   return `panic!("{}", ${displayValue(cx, error)});`;
 }

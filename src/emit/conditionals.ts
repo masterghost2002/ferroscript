@@ -22,7 +22,7 @@ import { snake } from "../util/names.ts";
 import { emitRaw } from "./expressions.ts";
 import { emitCondition, tagTest } from "./operators.ts";
 import { changesVariable, emitBlock, endsFlow } from "./statements.ts";
-import { isBorrowed, keyOf } from "./value-state.ts";
+import { isBorrowed, isInsidePlace, keyOf } from "./value-state.ts";
 
 export function emitIf(cx: Ctx, n: ts.IfStatement): string {
   const condition = skipParens(n.expression);
@@ -85,13 +85,19 @@ export interface NullCheck {
   notNull: boolean;
 }
 
-/** `x !== null`, `x != undefined`, `x === null`... → which value, and whether it checks for "not null". */
+const EQUALS = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken]);
+const NOT_EQUALS = new Set([ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken]);
+
+/**
+ * `x !== null`, `x != undefined`, `x === null`... → which value, and whether it checks for "not null".
+ * Only equality operators count: `x ?? null` also ends in null, but checks nothing.
+ */
 export function nullCheck(condition: ts.Expression): NullCheck | null {
   condition = skipParens(condition);
   if (!ts.isBinaryExpression(condition) || !isNullLiteral(skipParens(condition.right))) return null;
   const op = condition.operatorToken.kind;
-  const notNull = op === ts.SyntaxKind.ExclamationEqualsEqualsToken || op === ts.SyntaxKind.ExclamationEqualsToken;
-  return { value: skipParens(condition.left), notNull };
+  if (!EQUALS.has(op) && !NOT_EQUALS.has(op)) return null;
+  return { value: skipParens(condition.left), notNull: NOT_EQUALS.has(op) };
 }
 
 function usesField(cx: Ctx, scope: ts.Node, field: ts.PropertyAccessExpression): boolean {
@@ -103,10 +109,10 @@ function usesField(cx: Ctx, scope: ts.Node, field: ts.PropertyAccessExpression):
 function changesField(cx: Ctx, scope: ts.Node, field: ts.PropertyAccessExpression): boolean {
   const key = keyOf(cx, field);
   return contains(scope, (q) => {
-    if (isAssignment(q) && skipParens(q.left) !== field && keyOf(cx, q.left).startsWith(key)) return true;
+    if (isAssignment(q) && skipParens(q.left) !== field && isInsidePlace(cx, q.left, key)) return true;
     if (!ts.isCallExpression(q) || !ts.isPropertyAccessExpression(q.expression)) return false;
     const method = q.expression.name;
-    return keyOf(cx, q.expression.expression).startsWith(key) && (MUTATING_METHODS.has(method.text) || cx.mutatingMethods.has(declarationOf(cx, method)!));
+    return isInsidePlace(cx, q.expression.expression, key) && (MUTATING_METHODS.has(method.text) || cx.mutatingMethods.has(declarationOf(cx, method)!));
   });
 }
 

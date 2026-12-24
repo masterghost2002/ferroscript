@@ -40,6 +40,9 @@ export function formatArgs(cx: Ctx, parts: readonly ts.Expression[], separator =
 
 /** `{}` if the value can be shown with Display, else `{:?}`. */
 function hole(cx: Ctx, e: ts.Expression): string {
+  // TS narrows `const d: Direction = "north"` to the literal "north", which looks like text.
+  // The Rust variable is still the enum, so check the declared type first.
+  if (literalEnumOf(cx, declaredType(cx, e))) return "{:?}";
   const t = ts.isIdentifier(skipParens(e)) && !isOptional(cx, e) ? typeOf(cx, e) : declaredType(cx, e);
   return canDisplay(cx, t) ? "{}" : "{:?}";
 }

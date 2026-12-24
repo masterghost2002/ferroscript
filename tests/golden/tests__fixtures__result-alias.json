@@ -1,0 +1,21 @@
+{
+ "rust": "#![allow(dead_code, unused_mut, unused_parens, unused_variables, unused_assignments, unused_must_use)]\n\npub type Checked<T> = Result<T, String>;\n\npub fn half(n: i32) -> Checked<i32> {\n    if (n % 2) != 0 {\n        return Err(\"odd number\".to_string());\n    }\n    Ok(n / 2)\n}\n\npub fn main() {\n    println!(\"{:?} {:?}\", half(4), half(3));\n}\n",
+ "map": [
+  0,
+  0,
+  2,
+  2,
+  4,
+  5,
+  5,
+  5,
+  6,
+  6,
+  6,
+  9,
+  10,
+  10,
+  10
+ ],
+ "errors": []
+}

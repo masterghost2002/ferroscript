@@ -36,6 +36,19 @@ export function keyOf(cx: Ctx, e: ts.Expression): string {
   return skipParens(e).getText(cx.file);
 }
 
+/**
+ * True if `e` is the place `key` or something inside it: with key `this.next`, both
+ * `this.next` and `this.next.value` match, but `this.nextCount` doesn't (a plain text
+ * prefix check would get that wrong). We walk from `e` toward its root, one access at a time.
+ */
+export function isInsidePlace(cx: Ctx, e: ts.Expression, key: string): boolean {
+  for (let x: ts.Expression = skipParens(e); ; ) {
+    if (keyOf(cx, x) === key) return true;
+    if (!ts.isPropertyAccessExpression(x) && !ts.isElementAccessExpression(x) && !ts.isNonNullExpression(x)) return false;
+    x = skipParens(x.expression);
+  }
+}
+
 /** Inside an `if let` / `match` that unpacked `obj`, the Rust binding for `obj.field`. */
 export function narrowedField(cx: Ctx, e: ts.PropertyAccessExpression): string | undefined {
   return cx.scope.narrow.get(keyOf(cx, e.expression))?.get(e.name.text);
