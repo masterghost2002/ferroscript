@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 4,
+   "col": 1,
+   "msg": "@Injectable isn't supported. Ferroscript knows @Tuple and @Derive(...)."
+  }
+ ]
+}

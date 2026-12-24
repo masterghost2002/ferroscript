@@ -1,0 +1,7 @@
+Meters(5.5) 11
+Rgb(135, 206, 235) 235
+one line: Person { name: "Peter", age: 27 }
+Person {
+    name: "Peter",
+    age: 27,
+}

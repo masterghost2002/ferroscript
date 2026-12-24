@@ -20,25 +20,38 @@ import { withScope } from "../compiler/context.ts";
 import { fail } from "../compiler/diagnostics.ts";
 import { numberKind, numberLiteral } from "../types/number-kinds.ts";
 import {
-  declarationOf, isArrayType, isBorrowType, isNullable, isNumberType, isPlainValue, isTextType,
+  declarationOf, isArrayType, isBorrowType, isCopyType, isNullable, isNumberType, isPlainValue, isTextType,
   isTupleType, isUserDeclaration, literalEnumOf, rustMark, structDeclOf, symbolOf, typeOf, variantOf,
 } from "../types/queries.ts";
 import { isAssignment, nameText, skipParens, syntaxKindName } from "../util/ast.ts";
 import { constName, pascal, snake } from "../util/names.ts";
 import { rustChar, rustString } from "../util/rust-text.ts";
 import { emitCall } from "./calls.ts";
-import { coerce, parenthesize, receiver, valueFor } from "./coerce.ts";
+import { tupleFieldIndex } from "./classes.ts";
+import { coerce, optionReceiver, parenthesize, receiver, valueFor } from "./coerce.ts";
 import { formatArgs } from "./format.ts";
 import { emitArray, emitNew, emitObject } from "./literals.ts";
 import { emitBinary, emitCondition } from "./operators.ts";
 import { rustType } from "./rust-types.ts";
 import { emitBody, emitStatementExpr } from "./statements.ts";
-import { declaredType, expectedType, isBorrowed, isOptional, narrowedField } from "./value-state.ts";
+import { declaredType, expectedType, isBorrowed, isNarrowedOption, isOptional, narrowedField } from "./value-state.ts";
 
 const K = ts.SyntaxKind;
 
-/** Print a place (or any expression) without reading through a borrow. */
+/**
+ * Print a place (or any expression) without reading through a borrow.
+ * An Option that TypeScript proved non-null here is read with `.unwrap()` (see isNarrowedOption);
+ * use emitPlace to get the Option itself.
+ */
 export function emitRaw(cx: Ctx, e: ts.Expression, want?: string | null, slot?: ts.Type): string {
+  e = skipParens(e);
+  const code = emitPlace(cx, e, want, slot);
+  if (!isNarrowedOption(cx, e)) return code;
+  return isCopyType(cx, declaredType(cx, e)) ? `${code}.unwrap()` : `${code}.as_ref().unwrap()`; // big values: read through a borrow
+}
+
+/** Print a place as it is in Rust: an Option stays an Option. */
+export function emitPlace(cx: Ctx, e: ts.Expression, want?: string | null, slot?: ts.Type): string {
   e = skipParens(e);
   if (ts.isIdentifier(e)) {
     if (e.text === "undefined") return "None";
@@ -66,7 +79,7 @@ export function emitExpr(cx: Ctx, e: ts.Expression, want?: string | null, slot?:
     case K.TemplateExpression: return `format!(${formatArgs(cx, [e])})`;
     case K.TaggedTemplateExpression: return rawRustCode(cx, e as ts.TaggedTemplateExpression);
     case K.AwaitExpression: fail(e, "async/await isn't supported yet.");
-    case K.NonNullExpression: return `${emitRaw(cx, (e as ts.NonNullExpression).expression)}.unwrap()`; // x! → x.unwrap()
+    case K.NonNullExpression: return nonNullExpr(cx, (e as ts.NonNullExpression).expression);
     case K.AsExpression: return castExpr(cx, e as ts.AsExpression);
     case K.ArrowFunction: return emitArrow(cx, e as ts.ArrowFunction);
     case K.ConditionalExpression: {
@@ -95,6 +108,11 @@ function textLiteral(cx: Ctx, e: ts.StringLiteralLike, want: string | null | und
   if (literalEnum) return `${literalEnum.name}::${pascal(e.text)}`; // "up" → Dir::Up
   if (want === "char" || rustMark(cx, expected) === "char") return rustChar(e.text);
   return rustString(e.text) + (want === "str" ? "" : ".to_string()");
+}
+
+/** `x!` → `x.unwrap()` while x is an Option; a value already unpacked by a pattern stays as it is. */
+function nonNullExpr(cx: Ctx, x: ts.Expression): string {
+  return isOptional(cx, x) || isNarrowedOption(cx, x) ? `${emitPlace(cx, x)}.unwrap()` : emitRaw(cx, x);
 }
 
 /** `x as i32` is a Rust number cast. Any other `as` just changes the type TS sees. */
@@ -196,10 +214,12 @@ export function emitProperty(cx: Ctx, e: ts.PropertyAccessExpression): string {
     const decl = declarationOf(cx, obj);
     if (isUserDeclaration(cx, decl) && ts.isClassDeclaration(decl)) return `${obj.text}::${constName(name)}`; // static field
   }
+  const decl = declarationOf(cx, e.name);
+  const field = tupleFieldIndex(decl) ?? snake(name); // `@Tuple` fields are numbered: self.0
   if (e.questionDotToken) {
     // user?.name → user.as_ref().map(|it| it.name.clone())
     const fieldIsOptional = isNullable(cx.checker.getTypeOfSymbol(symbolOf(cx, e.name)!));
-    return `${receiver(cx, obj)}.as_ref().${fieldIsOptional ? "and_then" : "map"}(|it| it.${snake(name)}.clone())`;
+    return `${optionReceiver(cx, obj)}.as_ref().${fieldIsOptional ? "and_then" : "map"}(|it| it.${field}.clone())`;
   }
   const binding = narrowedField(cx, e);
   if (binding) return binding; // unpacked by a surrounding `if let` / `match`
@@ -209,7 +229,6 @@ export function emitProperty(cx: Ctx, e: ts.PropertyAccessExpression): string {
   }
   if (obj.kind === K.ThisKeyword && cx.scope.ctor?.has(name)) return snake(name); // a local in the constructor
 
-  const decl = declarationOf(cx, e.name);
   if (!isUserDeclaration(cx, decl)) {
     if (name === "length") return isTextType(cx, objType) ? `${receiver(cx, obj)}.chars().count()` : `${receiver(cx, obj)}.len()`;
     if (name === "size") return `${receiver(cx, obj)}.len()`;
@@ -222,7 +241,7 @@ export function emitProperty(cx: Ctx, e: ts.PropertyAccessExpression): string {
     const tag = variant.owner.tag;
     fail(e, name === tag ? `Use switch (${text}.${name}) or === to look at "${name}".` : `Check ${text}.${tag} with a switch or if before reading "${name}".`);
   }
-  return `${receiver(cx, obj)}.${snake(name)}`;
+  return `${receiver(cx, obj)}.${field}`;
 }
 
 /** `xs[i]` → `xs[i as usize]`; `pair[0]` on a tuple → `pair.0`. */

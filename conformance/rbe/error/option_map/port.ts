@@ -1,11 +1,14 @@
 type Food = "Apple" | "Carrot" | "Potato";
 
+@Tuple
 class Peeled {
   constructor(public food: Food) {}
 }
+@Tuple
 class Chopped {
   constructor(public food: Food) {}
 }
+@Tuple
 class Cooked {
   constructor(public food: Food) {}
 }

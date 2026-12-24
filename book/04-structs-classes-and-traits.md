@@ -13,6 +13,9 @@ TypeScript uses interfaces and classes both for the shape of data and for shared
 | `class X implements Y` | `impl Y for X` |
 | `function f<T extends Shape>` | `fn f<T: Shape>` |
 | a `toString()` method | also `Display`, so `${x}` works |
+| `@Tuple class X` | a tuple struct `struct X(...)`; fields are `.0`, `.1`... |
+| `@Derive(Copy, PartialOrd) class X` | more derives: `#[derive(..., Copy, PartialOrd)]` |
+| `debug(x)` / `debug(x, true)` | `format!("{:?}", x)` / `format!("{:#?}", x)` |
 
 ## Structs and classes
 
@@ -188,7 +191,82 @@ let shapes: Vec<Box<dyn Shape>> = vec![Box::new(Circle::new(2.0)), Box::new(Squa
 
 ## Derives
 
-Look at the `#[derive(...)]` lines above. A derive asks Rust to write standard code for a type. Ferroscript adds `Debug` (so `console.log` can print it), `Clone` (so `clone()` works) and `PartialEq` (so `===` works). When no field is a decimal, a `Map` or a `Set`, it adds `Eq` and `Hash` too, so the type can be a `Map` key. To ask for more, see `@derive` in chapter 9.
+Look at the `#[derive(...)]` lines above. A derive asks Rust to write standard code for a type. Ferroscript adds `Debug` (so `console.log` can print it), `Clone` (so `clone()` works) and `PartialEq` (so `===` works). When no field is a decimal, a `Map` or a `Set`, it adds `Eq` and `Hash` too, so the type can be a `Map` key. To ask for more, put `@Derive(...)` on a class (see chapter 9).
+
+## Tuple structs, `@Derive` and Debug text
+
+Ferroscript uses decorators, the `@Name` lines you may know from NestJS, for Rust attributes on a class. `@Tuple` makes a **tuple struct**: a struct whose fields have positions instead of names. You still write and read the fields by name in TypeScript; Rust numbers them `.0`, `.1`, ... Tuple structs are common for small wrapper types, and they print short: `Meters(5.5)` instead of `Meters { value: 5.5 }`. `@Derive(...)` asks for more derives, and `debug(x)` gives a value's Debug text, the same text `console.log` prints for structs. `debug(x, true)` gives the pretty form, one field per line ([`examples/04-tuple-structs.ts`](examples/04-tuple-structs.ts)):
+
+```ts
+@Tuple
+@Derive(Copy, PartialOrd)
+class Meters {
+  constructor(public value: f64) {}
+
+  plus(other: Meters): Meters {
+    return new Meters(this.value + other.value);
+  }
+}
+
+@Tuple
+class Rgb {
+  constructor(public red: u8, public green: u8, public blue: u8) {}
+}
+
+function main() {
+  const run = new Meters(5.5);
+  const total = run.plus(run);
+  console.log(run, total.value);
+
+  const sky = new Rgb(135, 206, 235);
+  console.log(sky, sky.blue);
+
+  const peter: Person = { name: "Peter", age: 27 };
+  console.log(`one line: ${debug(peter)}`);
+  console.log(debug(peter, true));
+}
+```
+
+```rust
+#[derive(Debug, Clone, PartialEq, Copy, PartialOrd)]
+pub struct Meters(pub f64);
+
+impl Meters {
+    pub fn new(value: f64) -> Self {
+        Self(value)
+    }
+
+    pub fn plus(&self, other: Meters) -> Meters {
+        Meters::new(self.0 + other.0)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Rgb(pub u8, pub u8, pub u8);
+
+pub fn main() {
+    let run = Meters::new(5.5);
+    let total = run.plus(run);
+    println!("{:?} {}", run, total.0);
+    let sky = Rgb::new(135, 206, 235);
+    println!("{:?} {}", sky, sky.2);
+    let peter: Person = Person { name: "Peter".to_string(), age: 27 };
+    println!("one line: {:?}", peter);
+    println!("{:#?}", peter);
+}
+```
+
+```
+Meters(5.5) 11
+Rgb(135, 206, 235) 235
+one line: Person { name: "Peter", age: 27 }
+Person {
+    name: "Peter",
+    age: 27,
+}
+```
+
+`run.plus(run)` works, and `run` is still usable afterwards, because `@Derive(Copy)` makes `Meters` copy like a number (chapter 3). `JSON.stringify(x)` also works and means the same as `debug(x)`, with an indent meaning `debug(x, true)`. Keep in mind that the text is Rust's Debug format, not JSON. Decorators only work on classes; TypeScript doesn't allow them on interfaces.
 
 ## Why Rust needs this
 

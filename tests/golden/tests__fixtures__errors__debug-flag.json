@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 22,
+   "msg": "Write debug(x) or debug(x, true). Rust picks the format while compiling, so it needs a fixed true or false."
+  }
+ ]
+}

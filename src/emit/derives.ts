@@ -8,12 +8,12 @@
  * We add as many as the field types allow. A field can block one: closures (`dyn Fn`) can't be
  * printed or cloned, a Mutex can't be cloned, floats can't be Eq (NaN != NaN), a HashMap can't
  * be hashed. Fields can contain other user types, so we follow those too ("reach").
- * Users can add more with a JSDoc tag: `/** @derive Copy *\/`.
+ * Users can add more: `@Derive(Copy)` on a class, or the JSDoc tag `/** @derive Copy *\/` elsewhere.
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
 import { CompileError } from "../compiler/diagnostics.ts";
-import { derivesFromJsDoc } from "../analysis/declarations.ts";
+import { requestedDerives } from "../analysis/declarations.ts";
 import { walk } from "../util/ast.ts";
 import { classFields } from "./classes.ts";
 import { fieldType } from "./rust-types.ts";
@@ -52,7 +52,7 @@ export function deriveAttribute(cx: Ctx, name: string, node: ts.Node): string {
   if (!/\bdyn\b|Mutex|JoinHandle|&mut /.test(types)) derives.push("Debug", "Clone", "PartialEq");
   else if (!/dyn|JoinHandle/.test(types)) derives.push("Debug");
   if (derives.length > 1 && !/\bf(32|64)\b|HashMap|HashSet|RefCell/.test(types)) derives.push("Eq", "Hash");
-  for (const extra of derivesFromJsDoc(node)) if (!derives.includes(extra)) derives.push(extra);
+  for (const extra of requestedDerives(node)) if (!derives.includes(extra)) derives.push(extra);
   return derives.length ? `#[derive(${derives.join(", ")})]\n` : "";
 }
 

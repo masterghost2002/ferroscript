@@ -12,6 +12,7 @@
  */
 import ts from "typescript";
 import type { Ctx } from "../compiler/context.ts";
+import { isTupleStruct } from "../analysis/declarations.ts";
 import { fail } from "../compiler/diagnostics.ts";
 import { nameText } from "../util/ast.ts";
 import { pascal, snake } from "../util/names.ts";
@@ -64,9 +65,16 @@ export function emitTypeDeclaration(cx: Ctx, n: ts.InterfaceDeclaration | ts.Typ
   return `${at}pub trait ${name}${generics}${supertraits} {\n${methods.join("")}}\n\n`;
 }
 
-/** `pub struct Name<T> { pub field: Type, ... }` with its derives. */
+/**
+ * `pub struct Name<T> { pub field: Type, ... }` with its derives.
+ * A `@Tuple` class has no field names in Rust: `pub struct Name(pub Type, ...);`.
+ */
 export function emitStruct(cx: Ctx, n: ts.InterfaceDeclaration | ts.TypeAliasDeclaration | ts.ClassDeclaration, fields: readonly ts.Node[]): string {
   const name = nameText(n.name);
+  if (isTupleStruct(n)) {
+    const types = fields.map((f) => `pub ${fieldType(cx, f)}`);
+    return `${lineMarker(cx, n)}${deriveAttribute(cx, name, n)}pub struct ${name}${genericParams(cx, n)}(${types.join(", ")});\n\n`;
+  }
   const lines = fields.map((f) => `${lineMarker(cx, f)}pub ${snake(nameText((f as ts.NamedDeclaration).name))}: ${fieldType(cx, f)},\n`);
   return `${lineMarker(cx, n)}${deriveAttribute(cx, name, n)}pub struct ${name}${genericParams(cx, n)} {\n${lines.join("")}}\n\n`;
 }

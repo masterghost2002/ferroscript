@@ -6,6 +6,7 @@ function reverse(pair: [i32, boolean]): [boolean, i32] {
 }
 
 // The following struct is for the activity.
+@Tuple
 class Matrix {
   constructor(public a: f32, public b: f32, public c: f32, public d: f32) {}
 }

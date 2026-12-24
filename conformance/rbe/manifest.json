@@ -11,20 +11,17 @@
   "id": "hello/print_debug_pretty",
   "chapter": "hello",
   "source": "src/hello/print/print_debug.md#3",
-  "status": "ts-error",
-  "reason": "port.ts:12:15: Cannot find name 'JSON'.",
-  "feature": "debug-format"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "hello/print_display",
   "chapter": "hello",
   "source": "src/hello/print/print_display.md#2",
-  "status": "wrong-output",
-  "reason": "line 3: got \"Debug: (0, 14)\", want \"Debug: MinMax(0, 14)\"",
-  "feature": "debug-format",
-  "also": [
-   "tuple-struct"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "hello/testcase_list",
@@ -57,12 +54,9 @@
   "id": "primitives/tuples",
   "chapter": "primitives",
   "source": "src/primitives/tuples.md",
-  "status": "ts-error",
-  "reason": "port.ts:42:24: Cannot find name 'JSON'.",
-  "feature": "debug-format",
-  "also": [
-   "tuple-struct"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "custom_types/structs",
@@ -223,9 +217,9 @@
   "id": "flow_control/while_let",
   "chapter": "flow_control",
   "source": "src/flow_control/while_let.md#2",
-  "status": "ferro-error",
-  "reason": "port.ts:7: \"optional\" may be empty. Rust needs a check on its own: if (optional !== null) { ... } on a plain variable, or use optional! if you are sure.",
-  "feature": "option-narrowing"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "fn/fizzbuzz",
@@ -359,10 +353,7 @@
   "source": "src/scope/move/partial_move.md",
   "status": "rustc-error",
   "reason": "port.ts:23: borrow of moved value: `person.age`",
-  "feature": "explicit-box-new",
-  "also": [
-   "ref-pattern"
-  ]
+  "feature": "ref-pattern"
  },
  {
   "id": "scope/borrow_alias",
@@ -388,7 +379,6 @@
   "reason": "port.ts:3: missing lifetime specifier",
   "feature": "lifetimes",
   "also": [
-   "tuple-struct",
    "tuple-variant"
   ]
  },
@@ -404,9 +394,9 @@
   "id": "trait/derive",
   "chapter": "trait",
   "source": "src/trait/derive.md",
-  "status": "wrong-output",
-  "reason": "line 1: got \"One foot equals Inches { value: 12 }\", want \"One foot equals Inches(12)\"",
-  "feature": "tuple-struct"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "trait/dyn",
@@ -452,28 +442,25 @@
   "id": "error/option_map",
   "chapter": "error",
   "source": "src/error/option_unwrap/map.md",
-  "status": "ferro-error",
-  "reason": "port.ts:33: \"chopped\" may be empty. Check it first with if (chopped !== null), or use ?. or !",
-  "feature": "option-narrowing",
-  "also": [
-   "tuple-struct"
-  ]
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "error/option_and_then",
   "chapter": "error",
   "source": "src/error/option_unwrap/and_then.md",
-  "status": "ferro-error",
-  "reason": "port.ts:27: \"withRecipe\" may be empty. Rust needs a check on its own: if (withRecipe !== null) { ... } on a plain variable, or use withRecipe! if you are sure.",
-  "feature": "option-narrowing"
+  "status": "pass",
+  "reason": "",
+  "feature": null
  },
  {
   "id": "error/option_or",
   "chapter": "error",
   "source": "src/error/option_unwrap/defaults.md#1",
-  "status": "ferro-error",
-  "reason": "port.ts:8: \"apple\" may be empty. Rust needs a check on its own: if (apple !== null) { ... } on a plain variable, or use apple! if you are sure.",
-  "feature": "option-or"
+  "status": "rustc-error",
+  "reason": "port.ts:9: `Option<Fruit>` doesn't implement `std::fmt::Display`",
+  "feature": "literal-option-narrowing"
  },
  {
   "id": "error/question_mark",
@@ -505,9 +492,8 @@
   "source": "src/error/multiple_error_types/wrap_error.md",
   "status": "ferro-error",
   "reason": "port.ts:27: Give this object a named type (an interface).",
-  "feature": "result-alias",
+  "feature": "match-arm-typing",
   "also": [
-   "match-arm-typing",
    "match-block-arm"
   ]
  },
@@ -544,12 +530,9 @@
   "id": "std/arc",
   "chapter": "std",
   "source": "src/std/arc.md",
-  "status": "ts-error",
-  "reason": "port.ts:14:19: Cannot find name 'JSON'.",
-  "feature": "debug-format",
-  "also": [
-   "for-of-consume"
-  ]
+  "status": "rustc-error",
+  "reason": "port.ts:20: cannot move out of `*handle` which is behind a shared reference",
+  "feature": "for-of-consume"
  },
  {
   "id": "std_misc/path",

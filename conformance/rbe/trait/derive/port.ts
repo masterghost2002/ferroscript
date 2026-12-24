@@ -1,10 +1,12 @@
 // `Centimeters`, a wrapper that can be compared
-/** @derive PartialOrd */
+@Tuple
+@Derive(PartialOrd)
 class Centimeters {
   constructor(public value: f64) {}
 }
 
 // `Inches`, a wrapper that can be printed
+@Tuple
 class Inches {
   constructor(public value: i32) {}
 
@@ -14,6 +16,7 @@ class Inches {
 }
 
 // `Seconds`, a wrapper with no additional behavior
+@Tuple
 class Seconds {
   constructor(public value: i32) {}
 }

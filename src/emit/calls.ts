@@ -23,15 +23,17 @@ import {
 } from "../types/queries.ts";
 import { nameText, skipParens } from "../util/ast.ts";
 import { snake } from "../util/names.ts";
-import { coerce, ownedText, parenthesize, receiver, valueFor } from "./coerce.ts";
+import { coerce, optionReceiver, ownedText, parenthesize, receiver, valueFor } from "./coerce.ts";
 import { emitArrow, emitExpr, emitPattern, emitRaw } from "./expressions.ts";
-import { formatArgs } from "./format.ts";
+import { debugCall, emitDebug, formatArgs } from "./format.ts";
 import { emitPower } from "./operators.ts";
 import { rustType } from "./rust-types.ts";
 import { emitStdMethod } from "./stdlib.ts";
 import { isBorrowed, isOptional } from "./value-state.ts";
 
 export function emitCall(cx: Ctx, e: ts.CallExpression, want?: string | null): string {
+  const debug = debugCall(cx, e); // debug(x) and JSON.stringify(x)
+  if (debug) return emitDebug(cx, debug);
   const callee = skipParens(e.expression);
   if (ts.isIdentifier(callee) && !isUserDeclaration(cx, declarationOf(cx, callee))) {
     const builtin = preludeFunction(cx, e, callee.text);
@@ -114,7 +116,7 @@ function methodCall(cx: Ctx, e: ts.CallExpression, callee: ts.PropertyAccessExpr
   // so built-in methods still get their Rust names: email?.toUpperCase() → it.to_uppercase().
   if (e.questionDotToken || callee.questionDotToken) {
     const returns = cx.checker.getReturnTypeOfSignature(cx.checker.getResolvedSignature(e)!);
-    const target = receiver(cx, obj);
+    const target = optionReceiver(cx, obj);
     const call = isUserDeclaration(cx, decl) ? `it.${snake(method)}(${emitArgs(cx, e)})` : emitStdMethod(cx, e, obj, method, args, "it");
     return `${target}.as_ref().${isNullable(nonNull(cx, returns)) ? "and_then" : "map"}(|it| ${call})`;
   }

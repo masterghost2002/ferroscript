@@ -16,16 +16,19 @@ Inside, `${x}` puts in a TypeScript expression, written as Rust. `${mut(items)}`
 
 Remember that names become `snake_case`. Your Rust code calls `first_word`, not `firstWord`, and a field `userName` is `user_name`.
 
-## `@derive`
+## `@Derive` and `@derive`
 
-Ferroscript adds the common derives for you (chapter 4). For more, put a comment above the type:
+Ferroscript adds the common derives for you (chapter 4). For more, put `@Derive(...)` on a class, or a comment above an interface or `type` (TypeScript doesn't allow decorators there):
 
 ```ts
+@Derive(Copy, PartialOrd)
+class Meters { constructor(public value: f64) {} }
+
 /** @derive Copy */
 interface Point { x: i32; y: i32 }
 ```
 
-`Copy` makes a type copy instead of move, like a number. It only works when every field can be copied: numbers, booleans, `char`, simple enums and other `Copy` types, but not `string` or arrays. You can list several: `/** @derive Copy, Default */`.
+`Copy` makes a type copy instead of move, like a number. It only works when every field can be copied: numbers, booleans, `char`, simple enums and other `Copy` types, but not `string` or arrays. You can list several: `@Derive(Copy, Default)` or `/** @derive Copy, Default */`. `@Derive` accepts the traits Rust can derive: `Clone`, `Copy`, `Debug`, `Default`, `PartialEq`, `Eq`, `PartialOrd`, `Ord` and `Hash`.
 
 ## What you write, what Rust gets
 
@@ -158,5 +161,5 @@ Each message comes from a file in [`examples/errors/`](examples/errors/): `09-im
 ## Try it
 
 1. Write a top-level `` rust`...` `` function `fn shout(s: &str) -> String` and call it from `main` with `` rust<string>`shout("hi")` ``.
-2. Add a `z: i32` field to `Point` in `09-escape-hatch.ts`. Does `@derive Copy` still work? Now add `label: string`.
+2. Add a `z: i32` field to `Point` in `09-escape-hatch.ts`. Does `/** @derive Copy */` still work? Now add `label: string`.
 3. Pick one line from the table above, write it, and read the message for yourself.

@@ -21,7 +21,7 @@ TypeScript gives you three objects. You'll meet them in every module.
 - **`ts.SourceFile`**: the parsed form of one file. It's the root node of that file's syntax tree (module 2).
 - **`ts.TypeChecker`**: the expert you ask questions. "What type is this?" "What does this name refer to?" (modules 3 and 4).
 
-From `src/compiler/program.ts:48`:
+From `src/compiler/program.ts:51`:
 
 ```ts
 const program = ts.createProgram([PRELUDE_PATH, file], COMPILER_OPTIONS);
@@ -31,7 +31,7 @@ const sourceFile = program.getSourceFile(file);
 
 `createProgram` gets two files: the prelude and the user's file. Parsing happens right away. Type checking is lazy: the checker works out a type when someone asks for it, or when you ask for the errors.
 
-Errors come from `getPreEmitDiagnostics`, which runs the parser and checker checks together (`src/compiler/program.ts:53`):
+Errors come from `getPreEmitDiagnostics`, which runs the parser and checker checks together (`src/compiler/program.ts:56`):
 
 ```ts
 for (const d of ts.getPreEmitDiagnostics(program)) {

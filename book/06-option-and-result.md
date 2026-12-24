@@ -11,6 +11,7 @@ Rust has no `null` and no exceptions. A value that might be missing has its own 
 | a value where an `Option` is expected | `Some(value)` |
 | `if (x !== null) { ... }` | `if let Some(x) = x { ... }` |
 | `if (x === null) return 0;` | `let Some(x) = x else { return 0; };` |
+| `x` where TypeScript already knows it isn't null | `x.unwrap()`, which can't fail: the check came first |
 | `x ?? other` | `x.unwrap_or(other)` or `x.unwrap_or_else(\|\| other)` |
 | `x!` | `x.unwrap()`: stops the program if it is empty |
 | `throw e` in a function that returns `Result` | `return Err(e)` |
@@ -104,6 +105,57 @@ What to notice:
 - After `if (found === null) return 0;`, `found` is a plain `User`, just like in TypeScript.
 - `console.log` of an `Option` shows `Some(...)` or `None`.
 - An optional field (`email?: string`) is `string | undefined` in TypeScript, so check it with `!== undefined`. For `Option<T>`, which is `T | null`, check with `!== null`.
+
+### When TypeScript already knows
+
+TypeScript follows your checks: after `x !== null &&`, in the `else` part of `x === null ? ... : ...`, inside `while (x !== null)`, or right after `x = 5`, it knows `x` isn't null. Ferroscript reads `x` there with `x.unwrap()`. That can't stop the program, because the check already ran ([`examples/06-narrowing.ts`](examples/06-narrowing.ts)):
+
+```ts
+function describe(n: Option<i32>): string {
+  return n === null ? "none" : `got ${n}`;
+}
+
+function main() {
+  const big = firstBig([3, 12, 40]);
+  if (big !== null && big > 11) console.log("big one:", big);
+  console.log(describe(big), describe(null));
+
+  let countdown: Option<i32> = 3;
+  while (countdown !== null) {
+    console.log("tick", countdown);
+    countdown = countdown > 1 ? countdown - 1 : null;
+  }
+}
+```
+
+```rust
+pub fn describe(n: Option<i32>) -> String {
+    if n.is_none() { "none".to_string() } else { format!("got {}", n.unwrap()) }
+}
+
+pub fn main() {
+    let big = first_big(&vec![3, 12, 40]);
+    if big.is_some() && big.unwrap() > 11 {
+        println!("big one: {}", big.unwrap());
+    }
+    println!("{} {}", describe(big), describe(None));
+    let mut countdown: Option<i32> = Some(3);
+    while countdown.is_some() {
+        println!("tick {}", countdown.unwrap());
+        countdown = if countdown.unwrap() > 1 { Some(countdown.unwrap() - 1) } else { None };
+    }
+}
+```
+
+```
+big one: 12
+got 12 none
+tick 3
+tick 2
+tick 1
+```
+
+Writing still works on the Option: `countdown = null` sets it to `None`. For bigger values (text, structs) the read borrows instead of copying: `food.as_ref().unwrap().name`.
 
 ## Result
 
@@ -237,20 +289,6 @@ error: the `?` operator can only be used in a function that returns `Result` or 
 ```
 
 `Try` passes the error up, so the function needs somewhere to put it: return `Result<i32, string>` and `Ok(Try(divide(n, 2)))`.
-
-**Checking and using in one condition** ([`errors/06-check-in-condition.ts`](examples/errors/06-check-in-condition.ts)):
-
-```ts
-if (x !== null && x > 3) return x;
-```
-
-```
-error: "x" may be empty. Rust needs a check on its own: if (x !== null) { ... } on a plain variable, or use x! if you are sure.
-  errors/06-check-in-condition.ts:2:21
-    2 | if (x !== null && x > 3) return x;
-```
-
-Split it: `if (x !== null) { if (x > 3) return x; }`.
 
 **A default on a borrowed field** ([`errors/06-default-on-borrowed-field.ts`](examples/errors/06-default-on-borrowed-field.ts)):
 

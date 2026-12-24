@@ -24,7 +24,7 @@ import {
 } from "../types/queries.ts";
 import { isNullLiteral, skipParens } from "../util/ast.ts";
 import { rustString } from "../util/rust-text.ts";
-import { emitExpr, emitRaw } from "./expressions.ts";
+import { emitExpr, emitPlace, emitRaw } from "./expressions.ts";
 import { emitCondition } from "./operators.ts";
 import { declaredType, expectedType, isBorrowed, isBorrowedText, isOptional } from "./value-state.ts";
 
@@ -110,6 +110,12 @@ export function parenthesize(x: ts.Expression, code: string): string {
     ts.isArrowFunction(x) ||
     /^[*&-]/.test(code);
   return needs ? `(${code})` : code;
+}
+
+/** The Option itself before `.is_none()`, `.unwrap_or(...)` or `.as_ref()`, never unwrapped. */
+export function optionReceiver(cx: Ctx, e: ts.Expression): string {
+  const x = skipParens(e);
+  return parenthesize(x, emitPlace(cx, x));
 }
 
 /** The object before a `.method()`: `(a + b).abs()`, and `2` needs to be a float: `2.0.sqrt()`. */

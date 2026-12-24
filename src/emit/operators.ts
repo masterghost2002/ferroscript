@@ -5,7 +5,7 @@
  * - `===`/`!==` become `==`/`!=`. Comparing with null becomes `.is_none()`/`.is_some()`.
  *   Comparing a tagged union's tag (`shape.kind === "circle"`) becomes `matches!(...)`.
  * - `&&`/`||` only work on booleans (no "truthy" values in Rust).
- * - `x ?? y` becomes `x.unwrap_or(y)`.
+ * - `x ?? y` becomes `x.unwrap_or(y)`, or `x.or(y)` when y may be empty too.
  * - `+` on text becomes `format!(...)`.
  * - `**` becomes `.pow()` / `.powf()`.
  * - Both sides of arithmetic must be the same number kind, so literals take the kind of the
@@ -23,7 +23,7 @@ import { isAssignment, isNullLiteral, skipParens } from "../util/ast.ts";
 import { pascal } from "../util/names.ts";
 import { rustString } from "../util/rust-text.ts";
 import type { Variant } from "../analysis/declarations.ts";
-import { coerce, parenthesize, receiver } from "./coerce.ts";
+import { coerce, optionReceiver, parenthesize } from "./coerce.ts";
 import { emitExpr, emitRaw } from "./expressions.ts";
 import { formatArgs } from "./format.ts";
 import { declaredType, isBorrowed, isOptional } from "./value-state.ts";
@@ -87,14 +87,20 @@ function logical(cx: Ctx, e: ts.BinaryExpression, left: ts.Expression, right: ts
  * `null`, but the Rust variable is still an `Option<i32>`.
  */
 function nullishDefault(cx: Ctx, left: ts.Expression, right: ts.Expression, want: string | null | undefined): string {
+  const option = optionReceiver(cx, left);
+  // a ?? b where b may be empty too: keep the first one that's there, still an Option.
+  if (isNullable(declaredType(cx, right))) {
+    const other = optionReceiver(cx, right);
+    return ts.isIdentifier(right) || ts.isPropertyAccessExpression(right) ? `${option}.or(${other})` : `${option}.or_else(|| ${other})`;
+  }
   const valueType = nonNull(cx, declaredType(cx, left));
   const fallback = coerce(cx, right, valueType);
   if (ts.isNumericLiteral(right)) {
     const kind = rustMark(cx, valueType) || numberKind(cx, left) || want || "f64";
-    return `${receiver(cx, left)}.unwrap_or(${numberLiteral(right.text, kind)})`;
+    return `${option}.unwrap_or(${numberLiteral(right.text, kind)})`;
   }
-  if (right.kind === K.TrueKeyword || right.kind === K.FalseKeyword) return `${receiver(cx, left)}.unwrap_or(${fallback})`;
-  return `${receiver(cx, left)}.unwrap_or_else(|| ${fallback})`;
+  if (right.kind === K.TrueKeyword || right.kind === K.FalseKeyword) return `${option}.unwrap_or(${fallback})`;
+  return `${option}.unwrap_or_else(|| ${fallback})`;
 }
 
 /** `===`, `==`, `!==`, `!=`. */
@@ -105,7 +111,7 @@ function equality(cx: Ctx, e: ts.BinaryExpression, left: ts.Expression, right: t
 
   // x === null → x.is_none()
   if (isNullLiteral(right) || isNullLiteral(left)) {
-    return `${receiver(cx, isNullLiteral(right) ? left : right)}.${negated ? "is_some" : "is_none"}()`;
+    return `${optionReceiver(cx, isNullLiteral(right) ? left : right)}.${negated ? "is_some" : "is_none"}()`;
   }
   // shape.kind === "circle" → matches!(shape, Shape::Circle { .. })
   const tag = tagTest(cx, left, right);

@@ -1,0 +1,9 @@
+{
+ "errors": [
+  {
+   "line": 3,
+   "col": 4,
+   "msg": "Unable to resolve signature of property decorator when called as an expression.\n  The runtime will invoke the decorator with 2 arguments, but the decorator expects 0-1."
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+person: Person { name: "Peter", age: 27 }
+Person {
+    name: "Peter",
+    age: 27,
+}
+[1, 2] 6
+Person {
+    name: "Peter",
+    age: 27,
+}
